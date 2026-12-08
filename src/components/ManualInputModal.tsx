@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { X, ClipboardCheck, FlaskConical } from 'lucide-react';
+import { X, ClipboardCheck } from 'lucide-react';
 import { StageId, WaterReading } from '../types/water';
 import { STAGE_CONFIGS, STAGE_ORDER } from '../data/standards';
 import { formatTimeLabel } from '../utils/simulator';
@@ -87,52 +87,43 @@ export const ManualInputModal: React.FC<ManualInputModalProps> = ({
     onClose();
   };
 
-  // text-base on mobile prevents iOS/Android browser auto-zoom when focusing inputs
   const inputBaseClass =
-    'w-full font-mono-num rounded-xl bg-slate-950 border border-slate-700 px-3 py-2.5 sm:py-2 text-base sm:text-sm text-slate-100 focus:outline-none focus:border-cyan-400';
+    'w-full font-mono-num rounded-xl bg-slate-50 border border-slate-200 px-3 py-2.5 sm:py-2 text-base sm:text-sm text-slate-900 focus:bg-white focus:outline-none focus:border-sky-500';
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/80 backdrop-blur-sm sm:p-4">
-      <div className="bg-slate-900 border-t sm:border border-slate-700 rounded-t-2xl sm:rounded-2xl max-w-xl w-full shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
-        {/* Mobile grab handle */}
-        <div className="sm:hidden flex justify-center pt-2 bg-slate-950/60">
-          <div className="w-10 h-1 rounded-full bg-slate-700" />
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/40 backdrop-blur-xs sm:p-4">
+      <div className="bg-white border-t sm:border border-slate-200 rounded-t-2xl sm:rounded-2xl max-w-lg w-full shadow-xl overflow-hidden flex flex-col max-h-[90vh]">
+        <div className="sm:hidden flex justify-center pt-2">
+          <div className="w-10 h-1 rounded-full bg-slate-300" />
         </div>
 
-        <div className="flex items-center justify-between px-4 sm:px-6 py-3.5 sm:py-4 border-b border-slate-800 bg-slate-950/60 shrink-0">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="p-2 rounded-lg bg-cyan-500/15 text-cyan-400 shrink-0">
-              <FlaskConical className="w-4 h-4 sm:w-5 sm:h-5" />
-            </div>
-            <div className="min-w-0">
-              <h3 className="text-sm sm:text-base font-semibold text-slate-100 truncate">
-                Input Hasil Uji Lab / Operator
-              </h3>
-              <p className="text-[11px] sm:text-xs text-slate-400 truncate">
-                Memperbarui status unit proses & tersimpan di riwayat
-              </p>
-            </div>
+        <div className="flex items-center justify-between px-4 sm:px-6 py-3.5 border-b border-slate-100 shrink-0">
+          <div>
+            <h3 className="text-sm sm:text-base font-semibold text-slate-900">
+              Input Hasil Uji Lab / Operator
+            </h3>
+            <p className="text-xs text-slate-500">Catat hasil pengukuran sampel manual</p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-2 rounded-lg text-slate-400 hover:text-slate-200 active:bg-slate-800 cursor-pointer shrink-0"
+            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         <form onSubmit={handleSubmit} className="flex flex-col flex-1 overflow-hidden">
-          <div className="p-4 sm:p-6 space-y-3.5 sm:space-y-4 overflow-y-auto flex-1">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
+          <div className="p-4 sm:p-6 space-y-3.5 overflow-y-auto flex-1">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1">
-                  Titik Sampel Tahap IPA
+                <label className="block text-xs font-medium text-slate-700 mb-1">
+                  Tahap Proses IPA
                 </label>
                 <select
                   value={stage}
                   onChange={(e) => setStage(e.target.value as StageId)}
-                  className="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2.5 sm:py-2 text-base sm:text-sm text-slate-100 focus:outline-none focus:border-cyan-400"
+                  className="w-full rounded-xl bg-slate-50 border border-slate-200 px-3 py-2.5 sm:py-2 text-base sm:text-sm text-slate-900 focus:bg-white focus:outline-none focus:border-sky-500"
                 >
                   {STAGE_ORDER.map((st) => (
                     <option key={st} value={st}>
@@ -143,23 +134,22 @@ export const ManualInputModal: React.FC<ManualInputModalProps> = ({
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1">
-                  Petugas / Shift Operator
+                <label className="block text-xs font-medium text-slate-700 mb-1">
+                  Nama Petugas / Shift
                 </label>
                 <input
                   type="text"
                   required
                   value={operatorName}
                   onChange={(e) => setOperatorName(e.target.value)}
-                  placeholder="Nama Analis / Shift"
-                  className="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2.5 sm:py-2 text-base sm:text-sm text-slate-100 focus:outline-none focus:border-cyan-400"
+                  className="w-full rounded-xl bg-slate-50 border border-slate-200 px-3 py-2.5 sm:py-2 text-base sm:text-sm text-slate-900 focus:bg-white focus:outline-none focus:border-sky-500"
                 />
               </div>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-1">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
               <div>
-                <label className="block text-xs text-slate-400 mb-1">Kekeruhan (NTU)</label>
+                <label className="block text-xs text-slate-600 mb-1">Kekeruhan (NTU)</label>
                 <input
                   type="number"
                   inputMode="decimal"
@@ -173,7 +163,7 @@ export const ManualInputModal: React.FC<ManualInputModalProps> = ({
               </div>
 
               <div>
-                <label className="block text-xs text-slate-400 mb-1">pH Air</label>
+                <label className="block text-xs text-slate-600 mb-1">pH Air</label>
                 <input
                   type="number"
                   inputMode="decimal"
@@ -189,7 +179,9 @@ export const ManualInputModal: React.FC<ManualInputModalProps> = ({
 
               {cfg.hasChlorine && (
                 <div>
-                  <label className="block text-xs text-cyan-300 mb-1">Sisa Klor (mg/L)</label>
+                  <label className="block text-xs font-medium text-sky-700 mb-1">
+                    Sisa Klor (mg/L)
+                  </label>
                   <input
                     type="number"
                     inputMode="decimal"
@@ -198,13 +190,13 @@ export const ManualInputModal: React.FC<ManualInputModalProps> = ({
                     required
                     value={freeChlorine}
                     onChange={(e) => setFreeChlorine(e.target.value)}
-                    className="w-full font-mono-num rounded-xl bg-slate-950 border border-cyan-500/50 px-3 py-2.5 sm:py-2 text-base sm:text-sm text-slate-100 focus:outline-none focus:border-cyan-400"
+                    className="w-full font-mono-num rounded-xl bg-sky-50/50 border border-sky-300 px-3 py-2.5 sm:py-2 text-base sm:text-sm text-slate-900 focus:bg-white focus:outline-none focus:border-sky-500"
                   />
                 </div>
               )}
 
               <div>
-                <label className="block text-xs text-slate-400 mb-1">TDS (mg/L)</label>
+                <label className="block text-xs text-slate-600 mb-1">TDS (mg/L)</label>
                 <input
                   type="number"
                   inputMode="numeric"
@@ -218,7 +210,7 @@ export const ManualInputModal: React.FC<ManualInputModalProps> = ({
               </div>
 
               <div>
-                <label className="block text-xs text-slate-400 mb-1">DHL (µS/cm)</label>
+                <label className="block text-xs text-slate-600 mb-1">DHL (µS/cm)</label>
                 <input
                   type="number"
                   inputMode="numeric"
@@ -232,7 +224,7 @@ export const ManualInputModal: React.FC<ManualInputModalProps> = ({
               </div>
 
               <div>
-                <label className="block text-xs text-slate-400 mb-1">Suhu Air (°C)</label>
+                <label className="block text-xs text-slate-600 mb-1">Suhu (°C)</label>
                 <input
                   type="number"
                   inputMode="decimal"
@@ -245,7 +237,7 @@ export const ManualInputModal: React.FC<ManualInputModalProps> = ({
               </div>
 
               <div>
-                <label className="block text-xs text-slate-400 mb-1">Debit (L/detik)</label>
+                <label className="block text-xs text-slate-600 mb-1">Debit (L/detik)</label>
                 <input
                   type="number"
                   inputMode="decimal"
@@ -259,7 +251,7 @@ export const ManualInputModal: React.FC<ManualInputModalProps> = ({
               </div>
 
               <div>
-                <label className="block text-xs text-slate-400 mb-1">Level Bak (%)</label>
+                <label className="block text-xs text-slate-600 mb-1">Level Bak (%)</label>
                 <input
                   type="number"
                   inputMode="decimal"
@@ -275,33 +267,33 @@ export const ManualInputModal: React.FC<ManualInputModalProps> = ({
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1">
-                Catatan Operasional / Dosis Kimia (Opsional)
+              <label className="block text-xs font-medium text-slate-700 mb-1">
+                Catatan (Opsional)
               </label>
               <input
                 type="text"
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                placeholder="Misal: Dosis PAC 25 ppm, Jar test flok baik"
-                className="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2.5 sm:py-2 text-base sm:text-sm text-slate-100 focus:outline-none focus:border-cyan-400"
+                placeholder="Misal: Dosis PAC 25 ppm, flok baik"
+                className="w-full rounded-xl bg-slate-50 border border-slate-200 px-3 py-2.5 sm:py-2 text-base sm:text-sm text-slate-900 focus:bg-white focus:outline-none focus:border-sky-500"
               />
             </div>
           </div>
 
-          <div className="px-4 sm:px-6 py-3 sm:py-3.5 pb-[max(0.75rem,env(safe-area-inset-bottom))] border-t border-slate-800 bg-slate-950/80 grid grid-cols-2 sm:flex sm:items-center sm:justify-end gap-2.5 sm:gap-3 shrink-0">
+          <div className="px-4 sm:px-6 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] border-t border-slate-100 bg-slate-50/70 grid grid-cols-2 sm:flex sm:justify-end gap-2.5 shrink-0">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2.5 sm:py-2 rounded-xl text-sm font-medium text-slate-300 bg-slate-900 sm:bg-transparent border border-slate-800 sm:border-transparent active:bg-slate-800 cursor-pointer"
+              className="px-4 py-2.5 sm:py-2 rounded-xl text-sm font-medium text-slate-600 bg-white border border-slate-200 hover:bg-slate-50 cursor-pointer"
             >
               Batal
             </button>
             <button
               type="submit"
-              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 sm:py-2 rounded-xl text-sm font-semibold bg-cyan-500 active:bg-cyan-400 hover:bg-cyan-400 text-slate-950 shadow-lg shadow-cyan-500/20 cursor-pointer transition-colors"
+              className="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 sm:py-2 rounded-xl text-sm font-semibold bg-sky-600 hover:bg-sky-700 text-white shadow-xs cursor-pointer"
             >
               <ClipboardCheck className="w-4 h-4" />
-              Simpan
+              Simpan Data
             </button>
           </div>
         </form>

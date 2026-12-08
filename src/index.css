@@ -7,44 +7,19 @@
   body {
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
     overscroll-behavior-y: contain;
+    background-color: #f8fafc;
+    color: #0f172a;
   }
   .font-mono-num {
     font-family: 'JetBrains Mono', monospace;
+    font-variant-numeric: tabular-nums;
   }
 }
 
-/* Hide scrollbar utility for horizontal pill strips on mobile */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
-}
-
-/* Custom subtle scrollbars for desktop SCADA feel */
-@media (min-width: 768px) {
-  ::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
-  }
-  ::-webkit-scrollbar-track {
-    background: #0f172a;
-  }
-  ::-webkit-scrollbar-thumb {
-    background: #334155;
-    border-radius: 9999px;
-  }
-  ::-webkit-scrollbar-thumb:hover {
-    background: #475569;
-  }
-}
-
-@keyframes flowDash {
-  to {
-    stroke-dashoffset: -24;
-  }
-}
-.animate-flow {
-  animation: flowDash 1.2s linear infinite;
 }

@@ -2,14 +2,13 @@ import React, { useState, useEffect, useMemo } from 'react';
 import {
   Play,
   Pause,
-  PlusCircle,
+  Plus,
   Download,
-  Bell,
   LayoutDashboard,
   GitCompare,
   ClipboardList,
   ShieldAlert,
-  Sliders,
+  SlidersHorizontal,
 } from 'lucide-react';
 import logoTrs from './assets/logo-trs.png';
 import { AlarmEvent, ScenarioMode, StageId, WaterReading } from './types/water';
@@ -24,10 +23,10 @@ import { ProcessFlowDiagram } from './components/ProcessFlowDiagram';
 import { StageMetricsGrid } from './components/StageMetricsGrid';
 import { TrendCharts } from './components/TrendCharts';
 import { StageComparisonMatrix } from './components/StageComparisonMatrix';
-import { AlarmsAndStandardsPanel, DataLogsPanel } from './components/DataLogsAndAlarms';
+import { HistoryAndAlarmsPanel } from './components/DataLogsAndAlarms';
 import { ManualInputModal } from './components/ManualInputModal';
 
-type NavTab = 'overview' | 'comparison' | 'logs' | 'alarms';
+type NavTab = 'overview' | 'comparison' | 'history';
 
 const STORAGE_MANUAL_KEY = 'ipa_manual_readings_v1';
 
@@ -49,9 +48,8 @@ export default function App() {
   const [isRunning, setIsRunning] = useState<boolean>(true);
   const [scenario, setScenario] = useState<ScenarioMode>('normal');
   const [isManualModalOpen, setIsManualModalOpen] = useState<boolean>(false);
-  const [showMobileControls, setShowMobileControls] = useState<boolean>(false);
+  const [showTools, setShowTools] = useState<boolean>(false);
 
-  // Persist manual operator logs
   useEffect(() => {
     try {
       localStorage.setItem(STORAGE_MANUAL_KEY, JSON.stringify(manualLogs.slice(0, 100)));
@@ -60,7 +58,6 @@ export default function App() {
     }
   }, [manualLogs]);
 
-  // Real-time SCADA simulation loop (every 3 seconds)
   useEffect(() => {
     if (!isRunning) return;
 
@@ -152,265 +149,183 @@ export default function App() {
   const unackedAlarms = alarms.filter((a) => !a.acknowledged);
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col">
-      {/* Top SCADA Header */}
-      <header className="sticky top-0 z-30 bg-slate-950/92 backdrop-blur-md border-b border-slate-800">
-        <div className="max-w-[1440px] mx-auto px-3.5 sm:px-6 py-2.5 sm:py-3.5 flex items-center justify-between gap-2.5">
-          {/* Brand Title */}
-          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-            <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-white p-1 flex items-center justify-center shadow-lg shadow-cyan-500/15 ring-1 ring-slate-200/20 overflow-hidden shrink-0">
-              <img
-                src={logoTrs}
-                alt="Logo Perumda TRS"
-                className="w-full h-full object-contain"
-              />
-            </div>
+    <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col">
+      {/* Minimal, Clean Sticky Header */}
+      <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80">
+        <div className="max-w-6xl mx-auto px-3.5 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-3">
+          {/* Brand */}
+          <div className="flex items-center gap-2.5 min-w-0">
+            <img
+              src={logoTrs}
+              alt="Logo Perumda TRS"
+              className="w-9 h-9 sm:w-10 sm:h-10 object-contain shrink-0"
+            />
             <div className="min-w-0">
-              <div className="flex items-center gap-1.5 sm:gap-2">
-                <h1 className="text-sm sm:text-lg font-bold tracking-tight text-white truncate">
+              <div className="flex items-center gap-2">
+                <h1 className="text-sm sm:text-base font-bold tracking-tight text-slate-900 truncate">
                   Perumda TRS - Monitoring IPA
                 </h1>
                 <span
-                  className={`inline-flex items-center gap-1 px-1.5 sm:px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-semibold border shrink-0 ${
+                  className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold shrink-0 ${
                     isRunning
-                      ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
-                      : 'bg-slate-800 text-slate-400 border-slate-700'
+                      ? 'bg-emerald-50 text-emerald-700'
+                      : 'bg-slate-100 text-slate-500'
                   }`}
                 >
                   <span
                     className={`w-1.5 h-1.5 rounded-full ${
-                      isRunning ? 'bg-emerald-400 animate-ping' : 'bg-slate-500'
+                      isRunning ? 'bg-emerald-500 animate-pulse' : 'bg-slate-400'
                     }`}
                   />
-                  <span className="hidden xs:inline sm:inline">
-                    {isRunning ? 'LIVE' : 'PAUSED'}
-                  </span>
+                  {isRunning ? 'Live' : 'Jeda'}
                 </span>
               </div>
-              <p className="text-[11px] sm:text-xs text-slate-400 truncate">
-                IPA Utama • Kapasitas 50 L/detik
+              <p className="text-[11px] text-slate-500 truncate">
+                Kapasitas Produksi 50 L/detik
               </p>
             </div>
           </div>
 
-          {/* Mobile Quick Actions (visible < lg) */}
-          <div className="flex lg:hidden items-center gap-1.5 shrink-0">
+          {/* Center Desktop Navigation Pills */}
+          <nav className="hidden md:flex items-center gap-1 bg-slate-100/90 p-1 rounded-xl">
             <button
               type="button"
-              onClick={() => setIsManualModalOpen(true)}
-              className="inline-flex items-center gap-1 px-2.5 py-2 rounded-xl text-xs font-semibold bg-cyan-500 active:bg-cyan-400 text-slate-950 shadow-md shadow-cyan-500/20 cursor-pointer"
-            >
-              <PlusCircle className="w-3.5 h-3.5" />
-              <span>Uji Lab</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setShowMobileControls((v) => !v)}
-              aria-label="Kontrol Simulasi & Ekspor"
-              className={`relative p-2 rounded-xl border text-xs font-medium transition-colors cursor-pointer ${
-                showMobileControls || scenario !== 'normal'
-                  ? 'bg-cyan-500/15 border-cyan-500/40 text-cyan-300'
-                  : 'bg-slate-900 border-slate-800 text-slate-300'
+              onClick={() => setActiveTab('overview')}
+              className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                activeTab === 'overview'
+                  ? 'bg-white text-slate-900 shadow-2xs'
+                  : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              <Sliders className="w-4 h-4" />
-              {scenario !== 'normal' && (
-                <span className="w-2 h-2 rounded-full bg-amber-400 absolute -top-0.5 -right-0.5" />
-              )}
+              <LayoutDashboard className="w-3.5 h-3.5" />
+              Monitoring
             </button>
-          </div>
-
-          {/* Desktop Control Actions (visible >= lg) */}
-          <div className="hidden lg:flex flex-wrap items-center gap-2.5">
-            <div className="flex items-center gap-1.5 bg-slate-900 border border-slate-800 rounded-xl px-2.5 py-1.5">
-              <Sliders className="w-3.5 h-3.5 text-cyan-400" />
-              <span className="text-xs text-slate-400">Simulasi Kondisi:</span>
-              <select
-                value={scenario}
-                onChange={(e) => setScenario(e.target.value as ScenarioMode)}
-                className="bg-transparent text-xs font-medium text-slate-200 focus:outline-none cursor-pointer"
-              >
-                <option value="normal" className="bg-slate-900">
-                  Operasi Normal
-                </option>
-                <option value="heavy_rain" className="bg-slate-900">
-                  Hujan Deras Hulu (Kekeruhan Tinggi)
-                </option>
-                <option value="low_chlorine" className="bg-slate-900">
-                  Gangguan Dosing Klorin (&lt; 0.2 mg/L)
-                </option>
-                <option value="filter_clog" className="bg-slate-900">
-                  Filter Pasir Jenuh (Perlu Backwash)
-                </option>
-              </select>
-            </div>
 
             <button
               type="button"
-              onClick={() => setIsRunning((r) => !r)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-800 cursor-pointer transition-colors"
+              onClick={() => setActiveTab('comparison')}
+              className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                activeTab === 'comparison'
+                  ? 'bg-white text-slate-900 shadow-2xs'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
             >
-              {isRunning ? (
-                <>
-                  <Pause className="w-3.5 h-3.5 text-amber-400" />
-                  Jeda
-                </>
-              ) : (
-                <>
-                  <Play className="w-3.5 h-3.5 text-emerald-400" />
-                  Lanjutkan
-                </>
-              )}
+              <GitCompare className="w-3.5 h-3.5" />
+              Perbandingan & Standar
             </button>
 
+            <button
+              type="button"
+              onClick={() => setActiveTab('history')}
+              className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                activeTab === 'history'
+                  ? 'bg-white text-slate-900 shadow-2xs'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              <ClipboardList className="w-3.5 h-3.5" />
+              Riwayat & Alarm
+              {unackedAlarms.length > 0 && (
+                <span className="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-rose-500 text-white">
+                  {unackedAlarms.length}
+                </span>
+              )}
+            </button>
+          </nav>
+
+          {/* Right Action Buttons (Clean & Uncluttered) */}
+          <div className="flex items-center gap-1.5 shrink-0">
             <button
               type="button"
               onClick={() => setIsManualModalOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-cyan-500 hover:bg-cyan-400 text-slate-950 shadow-md shadow-cyan-500/20 cursor-pointer transition-colors"
+              className="inline-flex items-center gap-1 px-3 py-2 sm:py-1.5 rounded-xl text-xs font-semibold bg-sky-600 hover:bg-sky-700 active:bg-sky-800 text-white shadow-2xs cursor-pointer transition-colors"
             >
-              <PlusCircle className="w-3.5 h-3.5" />
-              Input Uji Lab
+              <Plus className="w-3.5 h-3.5" />
+              <span>Input Lab</span>
             </button>
 
             <button
               type="button"
-              onClick={() => exportReadingsToCsv(combinedLogs)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-800 cursor-pointer transition-colors"
-              title="Ekspor Log Kualitas Air ke CSV"
+              onClick={() => setShowTools((v) => !v)}
+              title="Simulasi & Ekspor Data"
+              className={`relative p-2 sm:px-2.5 sm:py-1.5 rounded-xl border text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
+                showTools || scenario !== 'normal'
+                  ? 'bg-sky-50 border-sky-300 text-sky-700'
+                  : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
+              }`}
             >
-              <Download className="w-3.5 h-3.5 text-emerald-400" />
-              <span>Ekspor CSV</span>
+              <SlidersHorizontal className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Simulasi</span>
+              {scenario !== 'normal' && (
+                <span className="w-2 h-2 rounded-full bg-amber-500 absolute -top-0.5 -right-0.5" />
+              )}
             </button>
           </div>
         </div>
 
-        {/* Collapsible Mobile Control Drawer (< lg) */}
-        {showMobileControls && (
-          <div className="lg:hidden px-3.5 pb-3 pt-1 border-t border-slate-900 bg-slate-950/95 space-y-2.5">
-            <div>
-              <label className="block text-[11px] text-slate-400 mb-1">
-                Uji Skenario Operasional / Gangguan
-              </label>
-              <select
-                value={scenario}
-                onChange={(e) => setScenario(e.target.value as ScenarioMode)}
-                className="w-full rounded-xl bg-slate-900 border border-slate-800 px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-cyan-400"
-              >
-                <option value="normal">Operasi Normal</option>
-                <option value="heavy_rain">Hujan Deras Hulu (Kekeruhan Tinggi)</option>
-                <option value="low_chlorine">Gangguan Dosing Klorin (&lt; 0.2 mg/L)</option>
-                <option value="filter_clog">Filter Pasir Jenuh (Perlu Backwash)</option>
-              </select>
-            </div>
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => setIsRunning((r) => !r)}
-                className="inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-medium bg-slate-900 active:bg-slate-800 text-slate-200 border border-slate-800 cursor-pointer"
-              >
-                {isRunning ? (
-                  <>
-                    <Pause className="w-3.5 h-3.5 text-amber-400" />
-                    Jeda Telemetri
-                  </>
-                ) : (
-                  <>
-                    <Play className="w-3.5 h-3.5 text-emerald-400" />
-                    Lanjutkan Live
-                  </>
-                )}
-              </button>
-              <button
-                type="button"
-                onClick={() => exportReadingsToCsv(combinedLogs)}
-                className="inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-medium bg-slate-900 active:bg-slate-800 text-slate-200 border border-slate-800 cursor-pointer"
-              >
-                <Download className="w-3.5 h-3.5 text-emerald-400" />
-                Unduh CSV
-              </button>
+        {/* Clean Collapsible Simulation & Export Bar */}
+        {showTools && (
+          <div className="border-t border-slate-100 bg-slate-50/90">
+            <div className="max-w-6xl mx-auto px-3.5 sm:px-6 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+              <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2.5">
+                <span className="text-xs font-medium text-slate-500">Uji Kondisi IPA:</span>
+                <select
+                  value={scenario}
+                  onChange={(e) => setScenario(e.target.value as ScenarioMode)}
+                  className="rounded-lg bg-white border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-800 focus:outline-none focus:border-sky-500"
+                >
+                  <option value="normal">Operasi Normal</option>
+                  <option value="heavy_rain">Hujan Deras Hulu (Kekeruhan Tinggi)</option>
+                  <option value="low_chlorine">Gangguan Dosing Klorin (&lt; 0.2 mg/L)</option>
+                  <option value="filter_clog">Filter Pasir Jenuh (Perlu Backwash)</option>
+                </select>
+              </div>
+
+              <div className="grid grid-cols-2 sm:flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setIsRunning((r) => !r)}
+                  className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 cursor-pointer"
+                >
+                  {isRunning ? (
+                    <>
+                      <Pause className="w-3.5 h-3.5 text-amber-600" />
+                      Jeda Live
+                    </>
+                  ) : (
+                    <>
+                      <Play className="w-3.5 h-3.5 text-emerald-600" />
+                      Lanjutkan
+                    </>
+                  )}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => exportReadingsToCsv(combinedLogs)}
+                  className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 cursor-pointer"
+                >
+                  <Download className="w-3.5 h-3.5 text-emerald-600" />
+                  Unduh CSV
+                </button>
+              </div>
             </div>
           </div>
         )}
-
-        {/* Desktop Navigation Tabs Bar (hidden on mobile because mobile uses bottom nav) */}
-        <div className="hidden md:flex max-w-[1440px] mx-auto px-4 sm:px-6 items-center gap-1 overflow-x-auto border-t border-slate-900">
-          <button
-            type="button"
-            onClick={() => setActiveTab('overview')}
-            className={`inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold border-b-2 transition-colors whitespace-nowrap cursor-pointer ${
-              activeTab === 'overview'
-                ? 'border-cyan-400 text-cyan-300'
-                : 'border-transparent text-slate-400 hover:text-slate-200'
-            }`}
-          >
-            <LayoutDashboard className="w-4 h-4" />
-            Dashboard & Skema Alir IPA
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab('comparison')}
-            className={`inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold border-b-2 transition-colors whitespace-nowrap cursor-pointer ${
-              activeTab === 'comparison'
-                ? 'border-cyan-400 text-cyan-300'
-                : 'border-transparent text-slate-400 hover:text-slate-200'
-            }`}
-          >
-            <GitCompare className="w-4 h-4" />
-            Matriks Perbandingan Tahap
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab('logs')}
-            className={`inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold border-b-2 transition-colors whitespace-nowrap cursor-pointer ${
-              activeTab === 'logs'
-                ? 'border-cyan-400 text-cyan-300'
-                : 'border-transparent text-slate-400 hover:text-slate-200'
-            }`}
-          >
-            <ClipboardList className="w-4 h-4" />
-            Log Data & Input Operator
-            {manualLogs.length > 0 && (
-              <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-cyan-500/20 text-cyan-300">
-                {manualLogs.length} Lab
-              </span>
-            )}
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab('alarms')}
-            className={`inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold border-b-2 transition-colors whitespace-nowrap cursor-pointer ${
-              activeTab === 'alarms'
-                ? 'border-cyan-400 text-cyan-300'
-                : 'border-transparent text-slate-400 hover:text-slate-200'
-            }`}
-          >
-            <Bell className="w-4 h-4" />
-            Alarm & Baku Mutu Permenkes
-            {unackedAlarms.length > 0 && (
-              <span className="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-500 text-white">
-                {unackedAlarms.length}
-              </span>
-            )}
-          </button>
-        </div>
       </header>
 
-      {/* Main Content */}
-      <main className="flex-1 max-w-[1440px] w-full mx-auto px-3.5 sm:px-6 py-4 sm:py-6 pb-24 md:pb-8 space-y-4 sm:space-y-6">
-        {/* Active Unacknowledged Alarm Banner */}
-        {unackedAlarms.length > 0 && activeTab !== 'alarms' && (
-          <div className="rounded-xl bg-rose-950/45 border border-rose-500/50 p-3 sm:px-4 sm:py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-            <div className="flex items-start sm:items-center gap-2.5 text-xs sm:text-sm">
-              <ShieldAlert className="w-4 h-4 sm:w-5 sm:h-5 text-rose-400 shrink-0 mt-0.5 sm:mt-0 animate-pulse" />
-              <div className="leading-snug">
-                <span className="font-semibold text-rose-200">
-                  {unackedAlarms.length} Alarm Aktif:{' '}
+      {/* Main Content Container */}
+      <main className="flex-1 max-w-6xl w-full mx-auto px-3.5 sm:px-6 py-4 sm:py-6 pb-24 md:pb-8 space-y-4 sm:space-y-5">
+        {/* Clean Active Alert Banner */}
+        {unackedAlarms.length > 0 && activeTab !== 'history' && (
+          <div className="rounded-xl bg-rose-50 border border-rose-200 p-3 sm:px-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div className="flex items-start sm:items-center gap-2.5 text-xs sm:text-sm text-rose-900">
+              <ShieldAlert className="w-4 h-4 text-rose-600 shrink-0 mt-0.5 sm:mt-0" />
+              <div>
+                <span className="font-semibold">
+                  {unackedAlarms.length} Peringatan Kualitas Air:{' '}
                 </span>
-                <span className="text-slate-200">
+                <span>
                   {unackedAlarms[0].parameter} ({unackedAlarms[0].value}) —{' '}
                   {unackedAlarms[0].recommendation}
                 </span>
@@ -418,10 +333,10 @@ export default function App() {
             </div>
             <button
               type="button"
-              onClick={() => setActiveTab('alarms')}
-              className="w-full sm:w-auto py-2 sm:py-1 px-3 rounded-lg text-xs font-semibold bg-rose-500/25 active:bg-rose-500/40 text-rose-100 border border-rose-400/40 cursor-pointer shrink-0"
+              onClick={() => setActiveTab('history')}
+              className="self-start sm:self-auto px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-rose-700 border border-rose-200 hover:bg-rose-100/50 cursor-pointer shrink-0"
             >
-              Tangani Alarm
+              Lihat Detail
             </button>
           </div>
         )}
@@ -432,7 +347,6 @@ export default function App() {
               latestByStage={latestByStage}
               selectedStage={selectedStage}
               onSelectStage={setSelectedStage}
-              isRunning={isRunning}
             />
 
             <StageMetricsGrid
@@ -444,6 +358,7 @@ export default function App() {
               selectedStage={selectedStage}
               stageHistory={historyByStage[selectedStage]}
               latestByStage={latestByStage}
+              onSelectStage={setSelectedStage}
             />
           </>
         )}
@@ -458,44 +373,39 @@ export default function App() {
           />
         )}
 
-        {activeTab === 'logs' && (
-          <DataLogsPanel
+        {activeTab === 'history' && (
+          <HistoryAndAlarmsPanel
             allLogs={combinedLogs}
-            onOpenManualModal={() => setIsManualModalOpen(true)}
-          />
-        )}
-
-        {activeTab === 'alarms' && (
-          <AlarmsAndStandardsPanel
             alarms={alarms}
+            onOpenManualModal={() => setIsManualModalOpen(true)}
             onAcknowledge={handleAcknowledge}
             onAcknowledgeAll={handleAcknowledgeAll}
           />
         )}
       </main>
 
-      {/* Footer (desktop & above bottom nav) */}
-      <footer className="hidden md:block border-t border-slate-900 py-4 px-6 text-center text-xs text-slate-500">
-        Perumda TRS - Monitoring IPA • Standar Baku Mutu Air Minum Permenkes RI No. 2 Tahun 2023 • Siap Integrasi Telemetri IoT & Input Lab
+      {/* Clean Minimal Footer */}
+      <footer className="hidden md:block border-t border-slate-200/70 bg-white py-3.5 px-6 text-center text-xs text-slate-400">
+        Perumda TRS - Monitoring IPA • Kapasitas 50 L/detik • Acuan Baku Mutu Permenkes RI No. 2 Tahun 2023
       </footer>
 
-      {/* Mobile Fixed Bottom Navigation Bar */}
+      {/* Mobile Bottom Navigation Bar (3 Clean Tabs) */}
       <nav
-        aria-label="Navigasi Utama Mobile"
-        className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-slate-950/95 backdrop-blur-lg border-t border-slate-800 px-2 pt-1.5 pb-[max(0.45rem,env(safe-area-inset-bottom))]"
+        aria-label="Navigasi Utama"
+        className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 px-3 pt-1.5 pb-[max(0.45rem,env(safe-area-inset-bottom))]"
       >
-        <div className="grid grid-cols-4 gap-1">
+        <div className="grid grid-cols-3 gap-1">
           <button
             type="button"
             onClick={() => setActiveTab('overview')}
             className={`flex flex-col items-center justify-center py-1.5 rounded-xl transition-colors cursor-pointer ${
               activeTab === 'overview'
-                ? 'text-cyan-300 bg-cyan-500/10'
-                : 'text-slate-400 active:text-slate-200'
+                ? 'text-sky-700 bg-sky-50'
+                : 'text-slate-500 active:text-slate-900'
             }`}
           >
             <LayoutDashboard className="w-5 h-5" />
-            <span className="text-[10px] font-semibold mt-0.5">Dashboard</span>
+            <span className="text-[11px] font-semibold mt-0.5">Monitoring</span>
           </button>
 
           <button
@@ -503,45 +413,27 @@ export default function App() {
             onClick={() => setActiveTab('comparison')}
             className={`flex flex-col items-center justify-center py-1.5 rounded-xl transition-colors cursor-pointer ${
               activeTab === 'comparison'
-                ? 'text-cyan-300 bg-cyan-500/10'
-                : 'text-slate-400 active:text-slate-200'
+                ? 'text-sky-700 bg-sky-50'
+                : 'text-slate-500 active:text-slate-900'
             }`}
           >
             <GitCompare className="w-5 h-5" />
-            <span className="text-[10px] font-semibold mt-0.5">Matriks</span>
+            <span className="text-[11px] font-semibold mt-0.5">Perbandingan</span>
           </button>
 
           <button
             type="button"
-            onClick={() => setActiveTab('logs')}
+            onClick={() => setActiveTab('history')}
             className={`relative flex flex-col items-center justify-center py-1.5 rounded-xl transition-colors cursor-pointer ${
-              activeTab === 'logs'
-                ? 'text-cyan-300 bg-cyan-500/10'
-                : 'text-slate-400 active:text-slate-200'
+              activeTab === 'history'
+                ? 'text-sky-700 bg-sky-50'
+                : 'text-slate-500 active:text-slate-900'
             }`}
           >
             <ClipboardList className="w-5 h-5" />
-            <span className="text-[10px] font-semibold mt-0.5">Log Data</span>
-            {manualLogs.length > 0 && (
-              <span className="absolute top-1 right-3 px-1 min-w-[16px] text-center rounded-full text-[9px] font-bold bg-cyan-500/30 text-cyan-200">
-                {manualLogs.length}
-              </span>
-            )}
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab('alarms')}
-            className={`relative flex flex-col items-center justify-center py-1.5 rounded-xl transition-colors cursor-pointer ${
-              activeTab === 'alarms'
-                ? 'text-cyan-300 bg-cyan-500/10'
-                : 'text-slate-400 active:text-slate-200'
-            }`}
-          >
-            <Bell className="w-5 h-5" />
-            <span className="text-[10px] font-semibold mt-0.5">Alarm</span>
+            <span className="text-[11px] font-semibold mt-0.5">Riwayat & Alarm</span>
             {unackedAlarms.length > 0 && (
-              <span className="absolute top-1 right-3.5 px-1.5 min-w-[16px] text-center rounded-full text-[9px] font-bold bg-rose-500 text-white animate-pulse">
+              <span className="absolute top-1 right-5 px-1.5 min-w-[16px] text-center rounded-full text-[9px] font-bold bg-rose-500 text-white">
                 {unackedAlarms.length}
               </span>
             )}
