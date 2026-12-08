@@ -17,6 +17,7 @@ interface TrendChartsProps {
   stageHistory: WaterReading[];
   latestByStage: Record<StageId, WaterReading>;
   onSelectStage: (stage: StageId) => void;
+  isDark: boolean;
 }
 
 type ChartMetric = 'turbidity' | 'ph' | 'freeChlorine' | 'tds' | 'flowRate';
@@ -25,13 +26,14 @@ const METRIC_OPTIONS: {
   key: ChartMetric;
   label: string;
   unit: string;
-  color: string;
+  lightColor: string;
+  darkColor: string;
 }[] = [
-  { key: 'turbidity', label: 'Kekeruhan', unit: 'NTU', color: '#0284c7' },
-  { key: 'ph', label: 'pH Air', unit: 'pH', color: '#4f46e5' },
-  { key: 'freeChlorine', label: 'Sisa Klor', unit: 'mg/L', color: '#059669' },
-  { key: 'tds', label: 'TDS', unit: 'mg/L', color: '#0d9488' },
-  { key: 'flowRate', label: 'Debit', unit: 'L/dtk', color: '#2563eb' },
+  { key: 'turbidity', label: 'Kekeruhan', unit: 'NTU', lightColor: '#0284c7', darkColor: '#38bdf8' },
+  { key: 'ph', label: 'pH Air', unit: 'pH', lightColor: '#4f46e5', darkColor: '#818cf8' },
+  { key: 'freeChlorine', label: 'Sisa Klor', unit: 'mg/L', lightColor: '#059669', darkColor: '#34d399' },
+  { key: 'tds', label: 'TDS', unit: 'mg/L', lightColor: '#0d9488', darkColor: '#2dd4bf' },
+  { key: 'flowRate', label: 'Debit', unit: 'L/dtk', lightColor: '#2563eb', darkColor: '#60a5fa' },
 ];
 
 export const TrendCharts: React.FC<TrendChartsProps> = ({
@@ -39,6 +41,7 @@ export const TrendCharts: React.FC<TrendChartsProps> = ({
   stageHistory,
   latestByStage,
   onSelectStage,
+  isDark,
 }) => {
   const [activeMetric, setActiveMetric] = useState<ChartMetric>('turbidity');
   const cfg = STAGE_CONFIGS[selectedStage];
@@ -47,21 +50,24 @@ export const TrendCharts: React.FC<TrendChartsProps> = ({
     !cfg.hasChlorine && activeMetric === 'freeChlorine' ? 'turbidity' : activeMetric;
 
   const metricInfo = METRIC_OPTIONS.find((m) => m.key === effectiveMetric) || METRIC_OPTIONS[0];
+  const strokeColor = isDark ? metricInfo.darkColor : metricInfo.lightColor;
   const maxTurb = Math.max(latestByStage.intake.turbidity, 10);
 
   return (
     <section className="grid grid-cols-1 lg:grid-cols-3 gap-4">
       {/* Main real-time trend chart */}
-      <div className="lg:col-span-2 bg-white border border-slate-200/90 rounded-2xl p-4 sm:p-5 shadow-xs">
+      <div className="lg:col-span-2 bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xs transition-colors">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-4">
           <div>
-            <h3 className="text-sm sm:text-base font-semibold text-slate-900">
+            <h3 className="text-sm sm:text-base font-semibold text-slate-900 dark:text-slate-100">
               Grafik Tren • {cfg.shortName}
             </h3>
-            <p className="text-xs text-slate-500">25 pembacaan terakhir secara real-time</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              25 pembacaan terakhir secara real-time
+            </p>
           </div>
 
-          <div className="flex overflow-x-auto no-scrollbar gap-1 bg-slate-100 p-1 rounded-xl">
+          <div className="flex overflow-x-auto no-scrollbar gap-1 bg-slate-100 dark:bg-slate-950 p-1 rounded-xl border border-transparent dark:border-slate-800">
             {METRIC_OPTIONS.map((opt) => {
               if (opt.key === 'freeChlorine' && !cfg.hasChlorine) return null;
               const active = effectiveMetric === opt.key;
@@ -72,8 +78,8 @@ export const TrendCharts: React.FC<TrendChartsProps> = ({
                   onClick={() => setActiveMetric(opt.key)}
                   className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all whitespace-nowrap shrink-0 cursor-pointer ${
                     active
-                      ? 'bg-white text-slate-900 shadow-2xs'
-                      : 'text-slate-600 hover:text-slate-900'
+                      ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 shadow-2xs'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
                   }`}
                 >
                   {opt.label}
@@ -88,21 +94,25 @@ export const TrendCharts: React.FC<TrendChartsProps> = ({
             <AreaChart data={stageHistory} margin={{ top: 8, right: 8, left: -12, bottom: 0 }}>
               <defs>
                 <linearGradient id="cleanGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor={metricInfo.color} stopOpacity={0.18} />
-                  <stop offset="95%" stopColor={metricInfo.color} stopOpacity={0.0} />
+                  <stop offset="5%" stopColor={strokeColor} stopOpacity={isDark ? 0.28 : 0.18} />
+                  <stop offset="95%" stopColor={strokeColor} stopOpacity={0.0} />
                 </linearGradient>
               </defs>
-              <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false} />
+              <CartesianGrid
+                strokeDasharray="3 3"
+                stroke={isDark ? '#1e293b' : '#f1f5f9'}
+                vertical={false}
+              />
               <XAxis
                 dataKey="timestamp"
-                stroke="#94a3b8"
+                stroke={isDark ? '#64748b' : '#94a3b8'}
                 fontSize={11}
                 tickLine={false}
                 axisLine={false}
                 minTickGap={26}
               />
               <YAxis
-                stroke="#94a3b8"
+                stroke={isDark ? '#64748b' : '#94a3b8'}
                 fontSize={11}
                 width={42}
                 tickLine={false}
@@ -111,12 +121,14 @@ export const TrendCharts: React.FC<TrendChartsProps> = ({
               />
               <Tooltip
                 contentStyle={{
-                  backgroundColor: '#ffffff',
-                  borderColor: '#e2e8f0',
+                  backgroundColor: isDark ? '#0f172a' : '#ffffff',
+                  borderColor: isDark ? '#1e293b' : '#e2e8f0',
                   borderRadius: '0.75rem',
                   fontSize: '12px',
-                  color: '#0f172a',
-                  boxShadow: '0 4px 12px rgba(15, 23, 42, 0.08)',
+                  color: isDark ? '#f1f5f9' : '#0f172a',
+                  boxShadow: isDark
+                    ? '0 4px 16px rgba(0, 0, 0, 0.4)'
+                    : '0 4px 12px rgba(15, 23, 42, 0.08)',
                 }}
                 formatter={(value: number) => [`${value} ${metricInfo.unit}`, metricInfo.label]}
                 labelFormatter={(label) => `Jam ${label} WIB`}
@@ -141,7 +153,7 @@ export const TrendCharts: React.FC<TrendChartsProps> = ({
               <Area
                 type="monotone"
                 dataKey={effectiveMetric}
-                stroke={metricInfo.color}
+                stroke={strokeColor}
                 strokeWidth={2}
                 fillOpacity={1}
                 fill="url(#cleanGrad)"
@@ -152,13 +164,13 @@ export const TrendCharts: React.FC<TrendChartsProps> = ({
         </div>
       </div>
 
-      {/* Clean Visual Turbidity Reduction List (simpler & clearer than a second chart!) */}
-      <div className="bg-white border border-slate-200/90 rounded-2xl p-4 sm:p-5 shadow-xs flex flex-col justify-between">
+      {/* Clean Visual Turbidity Reduction List */}
+      <div className="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xs flex flex-col justify-between transition-colors">
         <div>
-          <h3 className="text-sm sm:text-base font-semibold text-slate-900">
+          <h3 className="text-sm sm:text-base font-semibold text-slate-900 dark:text-slate-100">
             Tahapan Penjernihan Air
           </h3>
-          <p className="text-xs text-slate-500 mb-4">
+          <p className="text-xs text-slate-500 dark:text-slate-400 mb-4">
             Penurunan kekeruhan dari air baku hingga air bersih
           </p>
 
@@ -177,23 +189,26 @@ export const TrendCharts: React.FC<TrendChartsProps> = ({
                   <div className="flex items-center justify-between text-xs mb-1">
                     <span
                       className={`font-medium ${
-                        isSelected ? 'text-sky-700 font-semibold' : 'text-slate-700 group-hover:text-slate-900'
+                        isSelected
+                          ? 'text-sky-700 dark:text-sky-400 font-semibold'
+                          : 'text-slate-700 dark:text-slate-300 group-hover:text-slate-900 dark:group-hover:text-white'
                       }`}
                     >
                       {idx + 1}. {STAGE_CONFIGS[st].shortName}
                     </span>
-                    <span className="font-mono-num font-semibold text-slate-900">
-                      {r.turbidity.toFixed(2)} <span className="text-slate-400 font-normal">NTU</span>
+                    <span className="font-mono-num font-semibold text-slate-900 dark:text-slate-100">
+                      {r.turbidity.toFixed(2)}{' '}
+                      <span className="text-slate-400 dark:text-slate-500 font-normal">NTU</span>
                     </span>
                   </div>
-                  <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                  <div className="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
                     <div
                       className={`h-full rounded-full transition-all duration-500 ${
                         st === 'reservoir'
                           ? 'bg-emerald-500'
                           : isSelected
                           ? 'bg-sky-500'
-                          : 'bg-slate-400'
+                          : 'bg-slate-400 dark:bg-slate-600'
                       }`}
                       style={{ width: `${pct}%` }}
                     />
@@ -204,9 +219,9 @@ export const TrendCharts: React.FC<TrendChartsProps> = ({
           </div>
         </div>
 
-        <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
-          <span className="text-slate-500">Standar Permenkes No. 2/2023</span>
-          <span className="font-mono-num font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">
+        <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
+          <span className="text-slate-500 dark:text-slate-400">Standar Permenkes No. 2/2023</span>
+          <span className="font-mono-num font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-500/15 px-2 py-0.5 rounded-md">
             &lt; 3.0 NTU
           </span>
         </div>

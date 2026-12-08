@@ -88,26 +88,28 @@ export const ManualInputModal: React.FC<ManualInputModalProps> = ({
   };
 
   const inputBaseClass =
-    'w-full font-mono-num rounded-xl bg-slate-50 border border-slate-200 px-3 py-2.5 sm:py-2 text-base sm:text-sm text-slate-900 focus:bg-white focus:outline-none focus:border-sky-500';
+    'w-full font-mono-num rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 px-3 py-2.5 sm:py-2 text-base sm:text-sm text-slate-900 dark:text-slate-100 focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:border-sky-500';
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/40 backdrop-blur-xs sm:p-4">
-      <div className="bg-white border-t sm:border border-slate-200 rounded-t-2xl sm:rounded-2xl max-w-lg w-full shadow-xl overflow-hidden flex flex-col max-h-[90vh]">
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/50 dark:bg-slate-950/75 backdrop-blur-xs sm:p-4">
+      <div className="bg-white dark:bg-slate-900 border-t sm:border border-slate-200 dark:border-slate-800 rounded-t-2xl sm:rounded-2xl max-w-lg w-full shadow-xl overflow-hidden flex flex-col max-h-[90vh]">
         <div className="sm:hidden flex justify-center pt-2">
-          <div className="w-10 h-1 rounded-full bg-slate-300" />
+          <div className="w-10 h-1 rounded-full bg-slate-300 dark:bg-slate-700" />
         </div>
 
-        <div className="flex items-center justify-between px-4 sm:px-6 py-3.5 border-b border-slate-100 shrink-0">
+        <div className="flex items-center justify-between px-4 sm:px-6 py-3.5 border-b border-slate-100 dark:border-slate-800 shrink-0">
           <div>
-            <h3 className="text-sm sm:text-base font-semibold text-slate-900">
+            <h3 className="text-sm sm:text-base font-semibold text-slate-900 dark:text-slate-100">
               Input Hasil Uji Lab / Operator
             </h3>
-            <p className="text-xs text-slate-500">Catat hasil pengukuran sampel manual</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              Catat hasil pengukuran sampel manual
+            </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer"
+            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -117,13 +119,13 @@ export const ManualInputModal: React.FC<ManualInputModalProps> = ({
           <div className="p-4 sm:p-6 space-y-3.5 overflow-y-auto flex-1">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
+                <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
                   Tahap Proses IPA
                 </label>
                 <select
                   value={stage}
                   onChange={(e) => setStage(e.target.value as StageId)}
-                  className="w-full rounded-xl bg-slate-50 border border-slate-200 px-3 py-2.5 sm:py-2 text-base sm:text-sm text-slate-900 focus:bg-white focus:outline-none focus:border-sky-500"
+                  className="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 px-3 py-2.5 sm:py-2 text-base sm:text-sm text-slate-900 dark:text-slate-100 focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:border-sky-500"
                 >
                   {STAGE_ORDER.map((st) => (
                     <option key={st} value={st}>
@@ -134,7 +136,7 @@ export const ManualInputModal: React.FC<ManualInputModalProps> = ({
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
+                <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
                   Nama Petugas / Shift
                 </label>
                 <input
@@ -142,14 +144,16 @@ export const ManualInputModal: React.FC<ManualInputModalProps> = ({
                   required
                   value={operatorName}
                   onChange={(e) => setOperatorName(e.target.value)}
-                  className="w-full rounded-xl bg-slate-50 border border-slate-200 px-3 py-2.5 sm:py-2 text-base sm:text-sm text-slate-900 focus:bg-white focus:outline-none focus:border-sky-500"
+                  className="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 px-3 py-2.5 sm:py-2 text-base sm:text-sm text-slate-900 dark:text-slate-100 focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:border-sky-500"
                 />
               </div>
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
               <div>
-                <label className="block text-xs text-slate-600 mb-1">Kekeruhan (NTU)</label>
+                <label className="block text-xs text-slate-600 dark:text-slate-400 mb-1">
+                  Kekeruhan (NTU)
+                </label>
                 <input
                   type="number"
                   inputMode="decimal"
@@ -163,7 +167,9 @@ export const ManualInputModal: React.FC<ManualInputModalProps> = ({
               </div>
 
               <div>
-                <label className="block text-xs text-slate-600 mb-1">pH Air</label>
+                <label className="block text-xs text-slate-600 dark:text-slate-400 mb-1">
+                  pH Air
+                </label>
                 <input
                   type="number"
                   inputMode="decimal"
@@ -179,7 +185,7 @@ export const ManualInputModal: React.FC<ManualInputModalProps> = ({
 
               {cfg.hasChlorine && (
                 <div>
-                  <label className="block text-xs font-medium text-sky-700 mb-1">
+                  <label className="block text-xs font-medium text-sky-700 dark:text-sky-400 mb-1">
                     Sisa Klor (mg/L)
                   </label>
                   <input
@@ -190,13 +196,15 @@ export const ManualInputModal: React.FC<ManualInputModalProps> = ({
                     required
                     value={freeChlorine}
                     onChange={(e) => setFreeChlorine(e.target.value)}
-                    className="w-full font-mono-num rounded-xl bg-sky-50/50 border border-sky-300 px-3 py-2.5 sm:py-2 text-base sm:text-sm text-slate-900 focus:bg-white focus:outline-none focus:border-sky-500"
+                    className="w-full font-mono-num rounded-xl bg-sky-50/50 dark:bg-sky-950/40 border border-sky-300 dark:border-sky-500/50 px-3 py-2.5 sm:py-2 text-base sm:text-sm text-slate-900 dark:text-slate-100 focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:border-sky-500"
                   />
                 </div>
               )}
 
               <div>
-                <label className="block text-xs text-slate-600 mb-1">TDS (mg/L)</label>
+                <label className="block text-xs text-slate-600 dark:text-slate-400 mb-1">
+                  TDS (mg/L)
+                </label>
                 <input
                   type="number"
                   inputMode="numeric"
@@ -210,7 +218,9 @@ export const ManualInputModal: React.FC<ManualInputModalProps> = ({
               </div>
 
               <div>
-                <label className="block text-xs text-slate-600 mb-1">DHL (µS/cm)</label>
+                <label className="block text-xs text-slate-600 dark:text-slate-400 mb-1">
+                  DHL (µS/cm)
+                </label>
                 <input
                   type="number"
                   inputMode="numeric"
@@ -224,7 +234,9 @@ export const ManualInputModal: React.FC<ManualInputModalProps> = ({
               </div>
 
               <div>
-                <label className="block text-xs text-slate-600 mb-1">Suhu (°C)</label>
+                <label className="block text-xs text-slate-600 dark:text-slate-400 mb-1">
+                  Suhu (°C)
+                </label>
                 <input
                   type="number"
                   inputMode="decimal"
@@ -237,7 +249,9 @@ export const ManualInputModal: React.FC<ManualInputModalProps> = ({
               </div>
 
               <div>
-                <label className="block text-xs text-slate-600 mb-1">Debit (L/detik)</label>
+                <label className="block text-xs text-slate-600 dark:text-slate-400 mb-1">
+                  Debit (L/detik)
+                </label>
                 <input
                   type="number"
                   inputMode="decimal"
@@ -251,7 +265,9 @@ export const ManualInputModal: React.FC<ManualInputModalProps> = ({
               </div>
 
               <div>
-                <label className="block text-xs text-slate-600 mb-1">Level Bak (%)</label>
+                <label className="block text-xs text-slate-600 dark:text-slate-400 mb-1">
+                  Level Bak (%)
+                </label>
                 <input
                   type="number"
                   inputMode="decimal"
@@ -267,7 +283,7 @@ export const ManualInputModal: React.FC<ManualInputModalProps> = ({
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">
+              <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
                 Catatan (Opsional)
               </label>
               <input
@@ -275,16 +291,16 @@ export const ManualInputModal: React.FC<ManualInputModalProps> = ({
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder="Misal: Dosis PAC 25 ppm, flok baik"
-                className="w-full rounded-xl bg-slate-50 border border-slate-200 px-3 py-2.5 sm:py-2 text-base sm:text-sm text-slate-900 focus:bg-white focus:outline-none focus:border-sky-500"
+                className="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 px-3 py-2.5 sm:py-2 text-base sm:text-sm text-slate-900 dark:text-slate-100 focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:border-sky-500"
               />
             </div>
           </div>
 
-          <div className="px-4 sm:px-6 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] border-t border-slate-100 bg-slate-50/70 grid grid-cols-2 sm:flex sm:justify-end gap-2.5 shrink-0">
+          <div className="px-4 sm:px-6 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] border-t border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/70 grid grid-cols-2 sm:flex sm:justify-end gap-2.5 shrink-0">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2.5 sm:py-2 rounded-xl text-sm font-medium text-slate-600 bg-white border border-slate-200 hover:bg-slate-50 cursor-pointer"
+              className="px-4 py-2.5 sm:py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
             >
               Batal
             </button>

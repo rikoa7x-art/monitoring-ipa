@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @layer base {
   html {
     -webkit-tap-highlight-color: transparent;
@@ -7,8 +9,6 @@
   body {
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
     overscroll-behavior-y: contain;
-    background-color: #f8fafc;
-    color: #0f172a;
   }
   .font-mono-num {
     font-family: 'JetBrains Mono', monospace;

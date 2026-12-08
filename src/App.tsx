@@ -9,6 +9,8 @@ import {
   ClipboardList,
   ShieldAlert,
   SlidersHorizontal,
+  Sun,
+  Moon,
 } from 'lucide-react';
 import logoTrs from './assets/logo-trs.png';
 import { AlarmEvent, ScenarioMode, StageId, WaterReading } from './types/water';
@@ -29,8 +31,17 @@ import { ManualInputModal } from './components/ManualInputModal';
 type NavTab = 'overview' | 'comparison' | 'history';
 
 const STORAGE_MANUAL_KEY = 'ipa_manual_readings_v1';
+const STORAGE_THEME_KEY = 'ipa_theme_v1';
 
 export default function App() {
+  const [isDark, setIsDark] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem(STORAGE_THEME_KEY) === 'dark';
+    } catch {
+      return false;
+    }
+  });
+
   const [historyByStage, setHistoryByStage] = useState<Record<StageId, WaterReading[]>>(() =>
     generateInitialHistory(22)
   );
@@ -49,6 +60,24 @@ export default function App() {
   const [scenario, setScenario] = useState<ScenarioMode>('normal');
   const [isManualModalOpen, setIsManualModalOpen] = useState<boolean>(false);
   const [showTools, setShowTools] = useState<boolean>(false);
+
+  // Sync dark mode class on <html> & mobile browser theme-color
+  useEffect(() => {
+    const root = document.documentElement;
+    const meta = document.getElementById('meta-theme-color');
+    if (isDark) {
+      root.classList.add('dark');
+      if (meta) meta.setAttribute('content', '#090d16');
+    } else {
+      root.classList.remove('dark');
+      if (meta) meta.setAttribute('content', '#ffffff');
+    }
+    try {
+      localStorage.setItem(STORAGE_THEME_KEY, isDark ? 'dark' : 'light');
+    } catch {
+      // ignore storage errors
+    }
+  }, [isDark]);
 
   useEffect(() => {
     try {
@@ -149,27 +178,29 @@ export default function App() {
   const unackedAlarms = alarms.filter((a) => !a.acknowledged);
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col">
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col transition-colors duration-200">
       {/* Minimal, Clean Sticky Header */}
-      <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80">
-        <div className="max-w-6xl mx-auto px-3.5 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-3">
+      <header className="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 transition-colors">
+        <div className="max-w-6xl mx-auto px-3.5 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2.5 sm:gap-3">
           {/* Brand */}
           <div className="flex items-center gap-2.5 min-w-0">
-            <img
-              src={logoTrs}
-              alt="Logo Perumda TRS"
-              className="w-9 h-9 sm:w-10 sm:h-10 object-contain shrink-0"
-            />
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white p-0.5 flex items-center justify-center shrink-0 dark:ring-1 dark:ring-slate-700">
+              <img
+                src={logoTrs}
+                alt="Logo Perumda TRS"
+                className="w-full h-full object-contain"
+              />
+            </div>
             <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <h1 className="text-sm sm:text-base font-bold tracking-tight text-slate-900 truncate">
+              <div className="flex items-center gap-1.5 sm:gap-2">
+                <h1 className="text-sm sm:text-base font-bold tracking-tight text-slate-900 dark:text-white truncate">
                   Perumda TRS - Monitoring IPA
                 </h1>
                 <span
                   className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold shrink-0 ${
                     isRunning
-                      ? 'bg-emerald-50 text-emerald-700'
-                      : 'bg-slate-100 text-slate-500'
+                      ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300'
+                      : 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400'
                   }`}
                 >
                   <span
@@ -180,21 +211,21 @@ export default function App() {
                   {isRunning ? 'Live' : 'Jeda'}
                 </span>
               </div>
-              <p className="text-[11px] text-slate-500 truncate">
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
                 Kapasitas Produksi 50 L/detik
               </p>
             </div>
           </div>
 
           {/* Center Desktop Navigation Pills */}
-          <nav className="hidden md:flex items-center gap-1 bg-slate-100/90 p-1 rounded-xl">
+          <nav className="hidden md:flex items-center gap-1 bg-slate-100/90 dark:bg-slate-950 p-1 rounded-xl border border-transparent dark:border-slate-800">
             <button
               type="button"
               onClick={() => setActiveTab('overview')}
               className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                 activeTab === 'overview'
-                  ? 'bg-white text-slate-900 shadow-2xs'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-2xs'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
               }`}
             >
               <LayoutDashboard className="w-3.5 h-3.5" />
@@ -206,8 +237,8 @@ export default function App() {
               onClick={() => setActiveTab('comparison')}
               className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                 activeTab === 'comparison'
-                  ? 'bg-white text-slate-900 shadow-2xs'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-2xs'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
               }`}
             >
               <GitCompare className="w-3.5 h-3.5" />
@@ -219,8 +250,8 @@ export default function App() {
               onClick={() => setActiveTab('history')}
               className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                 activeTab === 'history'
-                  ? 'bg-white text-slate-900 shadow-2xs'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-2xs'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
               }`}
             >
               <ClipboardList className="w-3.5 h-3.5" />
@@ -233,15 +264,25 @@ export default function App() {
             </button>
           </nav>
 
-          {/* Right Action Buttons (Clean & Uncluttered) */}
+          {/* Right Action Buttons (Input Lab + Theme Toggle + Simulasi) */}
           <div className="flex items-center gap-1.5 shrink-0">
             <button
               type="button"
               onClick={() => setIsManualModalOpen(true)}
-              className="inline-flex items-center gap-1 px-3 py-2 sm:py-1.5 rounded-xl text-xs font-semibold bg-sky-600 hover:bg-sky-700 active:bg-sky-800 text-white shadow-2xs cursor-pointer transition-colors"
+              className="inline-flex items-center gap-1 px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-xl text-xs font-semibold bg-sky-600 hover:bg-sky-700 active:bg-sky-800 text-white shadow-2xs cursor-pointer transition-colors"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Input Lab</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setIsDark((d) => !d)}
+              aria-label={isDark ? 'Aktifkan Mode Terang' : 'Aktifkan Mode Gelap'}
+              title={isDark ? 'Mode Terang (Light)' : 'Mode Gelap (Dark)'}
+              className="p-2 sm:p-1.5 rounded-xl border bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-amber-300 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer transition-colors"
+            >
+              {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
             </button>
 
             <button
@@ -250,12 +291,12 @@ export default function App() {
               title="Simulasi & Ekspor Data"
               className={`relative p-2 sm:px-2.5 sm:py-1.5 rounded-xl border text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
                 showTools || scenario !== 'normal'
-                  ? 'bg-sky-50 border-sky-300 text-sky-700'
-                  : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
+                  ? 'bg-sky-50 border-sky-300 text-sky-700 dark:bg-sky-500/15 dark:border-sky-500/40 dark:text-sky-300'
+                  : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700'
               }`}
             >
               <SlidersHorizontal className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Simulasi</span>
+              <span className="hidden lg:inline">Simulasi</span>
               {scenario !== 'normal' && (
                 <span className="w-2 h-2 rounded-full bg-amber-500 absolute -top-0.5 -right-0.5" />
               )}
@@ -265,14 +306,16 @@ export default function App() {
 
         {/* Clean Collapsible Simulation & Export Bar */}
         {showTools && (
-          <div className="border-t border-slate-100 bg-slate-50/90">
+          <div className="border-t border-slate-100 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-950/90">
             <div className="max-w-6xl mx-auto px-3.5 sm:px-6 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
               <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2.5">
-                <span className="text-xs font-medium text-slate-500">Uji Kondisi IPA:</span>
+                <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                  Uji Kondisi IPA:
+                </span>
                 <select
                   value={scenario}
                   onChange={(e) => setScenario(e.target.value as ScenarioMode)}
-                  className="rounded-lg bg-white border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-800 focus:outline-none focus:border-sky-500"
+                  className="rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-2.5 py-1.5 text-xs font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:border-sky-500"
                 >
                   <option value="normal">Operasi Normal</option>
                   <option value="heavy_rain">Hujan Deras Hulu (Kekeruhan Tinggi)</option>
@@ -285,16 +328,16 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setIsRunning((r) => !r)}
-                  className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 cursor-pointer"
+                  className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
                 >
                   {isRunning ? (
                     <>
-                      <Pause className="w-3.5 h-3.5 text-amber-600" />
+                      <Pause className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
                       Jeda Live
                     </>
                   ) : (
                     <>
-                      <Play className="w-3.5 h-3.5 text-emerald-600" />
+                      <Play className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                       Lanjutkan
                     </>
                   )}
@@ -303,9 +346,9 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => exportReadingsToCsv(combinedLogs)}
-                  className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 cursor-pointer"
+                  className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
                 >
-                  <Download className="w-3.5 h-3.5 text-emerald-600" />
+                  <Download className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                   Unduh CSV
                 </button>
               </div>
@@ -318,9 +361,9 @@ export default function App() {
       <main className="flex-1 max-w-6xl w-full mx-auto px-3.5 sm:px-6 py-4 sm:py-6 pb-24 md:pb-8 space-y-4 sm:space-y-5">
         {/* Clean Active Alert Banner */}
         {unackedAlarms.length > 0 && activeTab !== 'history' && (
-          <div className="rounded-xl bg-rose-50 border border-rose-200 p-3 sm:px-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-            <div className="flex items-start sm:items-center gap-2.5 text-xs sm:text-sm text-rose-900">
-              <ShieldAlert className="w-4 h-4 text-rose-600 shrink-0 mt-0.5 sm:mt-0" />
+          <div className="rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-500/40 p-3 sm:px-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div className="flex items-start sm:items-center gap-2.5 text-xs sm:text-sm text-rose-900 dark:text-rose-200">
+              <ShieldAlert className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5 sm:mt-0" />
               <div>
                 <span className="font-semibold">
                   {unackedAlarms.length} Peringatan Kualitas Air:{' '}
@@ -334,7 +377,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => setActiveTab('history')}
-              className="self-start sm:self-auto px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-rose-700 border border-rose-200 hover:bg-rose-100/50 cursor-pointer shrink-0"
+              className="self-start sm:self-auto px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-500/40 hover:bg-rose-100/50 dark:hover:bg-rose-900/40 cursor-pointer shrink-0"
             >
               Lihat Detail
             </button>
@@ -359,6 +402,7 @@ export default function App() {
               stageHistory={historyByStage[selectedStage]}
               latestByStage={latestByStage}
               onSelectStage={setSelectedStage}
+              isDark={isDark}
             />
           </>
         )}
@@ -385,14 +429,14 @@ export default function App() {
       </main>
 
       {/* Clean Minimal Footer */}
-      <footer className="hidden md:block border-t border-slate-200/70 bg-white py-3.5 px-6 text-center text-xs text-slate-400">
+      <footer className="hidden md:block border-t border-slate-200/70 dark:border-slate-800 bg-white dark:bg-slate-900 py-3.5 px-6 text-center text-xs text-slate-400 dark:text-slate-500 transition-colors">
         Perumda TRS - Monitoring IPA • Kapasitas 50 L/detik • Acuan Baku Mutu Permenkes RI No. 2 Tahun 2023
       </footer>
 
       {/* Mobile Bottom Navigation Bar (3 Clean Tabs) */}
       <nav
         aria-label="Navigasi Utama"
-        className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 px-3 pt-1.5 pb-[max(0.45rem,env(safe-area-inset-bottom))]"
+        className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 px-3 pt-1.5 pb-[max(0.45rem,env(safe-area-inset-bottom))] transition-colors"
       >
         <div className="grid grid-cols-3 gap-1">
           <button
@@ -400,8 +444,8 @@ export default function App() {
             onClick={() => setActiveTab('overview')}
             className={`flex flex-col items-center justify-center py-1.5 rounded-xl transition-colors cursor-pointer ${
               activeTab === 'overview'
-                ? 'text-sky-700 bg-sky-50'
-                : 'text-slate-500 active:text-slate-900'
+                ? 'text-sky-700 bg-sky-50 dark:text-sky-300 dark:bg-sky-500/15'
+                : 'text-slate-500 dark:text-slate-400 active:text-slate-900 dark:active:text-white'
             }`}
           >
             <LayoutDashboard className="w-5 h-5" />
@@ -413,8 +457,8 @@ export default function App() {
             onClick={() => setActiveTab('comparison')}
             className={`flex flex-col items-center justify-center py-1.5 rounded-xl transition-colors cursor-pointer ${
               activeTab === 'comparison'
-                ? 'text-sky-700 bg-sky-50'
-                : 'text-slate-500 active:text-slate-900'
+                ? 'text-sky-700 bg-sky-50 dark:text-sky-300 dark:bg-sky-500/15'
+                : 'text-slate-500 dark:text-slate-400 active:text-slate-900 dark:active:text-white'
             }`}
           >
             <GitCompare className="w-5 h-5" />
@@ -426,8 +470,8 @@ export default function App() {
             onClick={() => setActiveTab('history')}
             className={`relative flex flex-col items-center justify-center py-1.5 rounded-xl transition-colors cursor-pointer ${
               activeTab === 'history'
-                ? 'text-sky-700 bg-sky-50'
-                : 'text-slate-500 active:text-slate-900'
+                ? 'text-sky-700 bg-sky-50 dark:text-sky-300 dark:bg-sky-500/15'
+                : 'text-slate-500 dark:text-slate-400 active:text-slate-900 dark:active:text-white'
             }`}
           >
             <ClipboardList className="w-5 h-5" />
