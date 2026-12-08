@@ -29,26 +29,27 @@ export const DataLogsPanel: React.FC<DataLogsProps> = ({ allLogs, onOpenManualMo
 
   return (
     <div className="bg-slate-900/80 border border-slate-800 rounded-2xl overflow-hidden">
-      <div className="p-5 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3">
+      <div className="p-3.5 sm:p-5 border-b border-slate-800 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div>
-          <h3 className="text-base font-semibold text-slate-100">
-            Log Riwayat Pembacaan Sensor & Uji Laboratorium
+          <h3 className="text-sm sm:text-base font-semibold text-slate-100">
+            Log Riwayat Pembacaan Sensor & Uji Lab
           </h3>
-          <p className="text-xs text-slate-400">
-            Rekaman telemetri otomatis dan pencatatan shift operator IPA ({filtered.length} entri ditampilkan)
+          <p className="text-[11px] sm:text-xs text-slate-400">
+            Rekaman telemetri & pencatatan shift ({filtered.length} entri ditampilkan)
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        {/* Neat 2x2 grid on smartphones, inline flex on tablet/desktop */}
+        <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 sm:gap-2.5">
           <select
             value={stageFilter}
             onChange={(e) => setStageFilter(e.target.value as StageId | 'all')}
-            className="rounded-xl bg-slate-950 border border-slate-700 px-3 py-1.5 text-xs text-slate-200"
+            className="w-full sm:w-auto rounded-xl bg-slate-950 border border-slate-700 px-2.5 py-2 sm:py-1.5 text-xs text-slate-200"
           >
-            <option value="all">Semua Tahap IPA</option>
+            <option value="all">Semua Tahap</option>
             {STAGE_ORDER.map((st) => (
               <option key={st} value={st}>
-                {STAGE_CONFIGS[st].name}
+                {STAGE_CONFIGS[st].shortName}
               </option>
             ))}
           </select>
@@ -56,34 +57,114 @@ export const DataLogsPanel: React.FC<DataLogsProps> = ({ allLogs, onOpenManualMo
           <select
             value={sourceFilter}
             onChange={(e) => setSourceFilter(e.target.value as 'all' | 'manual' | 'sensor')}
-            className="rounded-xl bg-slate-950 border border-slate-700 px-3 py-1.5 text-xs text-slate-200"
+            className="w-full sm:w-auto rounded-xl bg-slate-950 border border-slate-700 px-2.5 py-2 sm:py-1.5 text-xs text-slate-200"
           >
-            <option value="all">Semua Sumber Data</option>
-            <option value="manual">Input Manual Lab/Operator</option>
+            <option value="all">Semua Sumber</option>
+            <option value="manual">Uji Lab Manual</option>
             <option value="sensor">Sensor Online</option>
           </select>
 
           <button
             type="button"
             onClick={onOpenManualModal}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 hover:bg-cyan-500/30 cursor-pointer"
+            className="inline-flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-xl text-xs font-semibold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 active:bg-cyan-500/30 cursor-pointer"
           >
             <PlusCircle className="w-3.5 h-3.5" />
-            Input Uji Lab
+            <span>Input Uji Lab</span>
           </button>
 
           <button
             type="button"
             onClick={() => exportReadingsToCsv(filtered)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/30 cursor-pointer"
+            className="inline-flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-xl text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 active:bg-emerald-500/30 cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" />
-            Unduh CSV
+            <span>Unduh CSV</span>
           </button>
         </div>
       </div>
 
-      <div className="overflow-x-auto max-h-[460px]">
+      {/* MOBILE VIEW (< md): Easy-to-read Log Cards without horizontal scrolling */}
+      <div className="md:hidden p-3.5 space-y-2.5 max-h-[65vh] overflow-y-auto">
+        {filtered.slice(0, 50).map((r) => {
+          const hasCl = STAGE_CONFIGS[r.stage].hasChlorine;
+          return (
+            <div
+              key={r.id}
+              className="rounded-xl border border-slate-800 bg-slate-950/60 p-3 space-y-2"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <span className="font-mono-num text-xs font-semibold text-slate-200">
+                    {r.timestamp}
+                  </span>
+                  <span className="px-2 py-0.5 rounded-md bg-slate-800 text-cyan-300 text-[11px] font-semibold">
+                    {STAGE_CONFIGS[r.stage].shortName}
+                  </span>
+                </div>
+                {r.source === 'manual' ? (
+                  <span className="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 text-[10px] font-semibold">
+                    Uji Lab
+                  </span>
+                ) : (
+                  <span className="px-2 py-0.5 rounded-full bg-slate-900 text-slate-400 border border-slate-800 text-[10px]">
+                    Sensor
+                  </span>
+                )}
+              </div>
+
+              <div className="grid grid-cols-3 gap-2 pt-1.5 border-t border-slate-800/70 text-[11px]">
+                <div>
+                  <span className="text-slate-400 block text-[10px]">Kekeruhan</span>
+                  <span className="font-mono-num font-semibold text-slate-100">
+                    {r.turbidity.toFixed(2)} NTU
+                  </span>
+                </div>
+                <div>
+                  <span className="text-slate-400 block text-[10px]">pH Air</span>
+                  <span className="font-mono-num font-semibold text-slate-100">
+                    {r.ph.toFixed(2)}
+                  </span>
+                </div>
+                <div>
+                  <span className="text-slate-400 block text-[10px]">
+                    {hasCl ? 'Sisa Klor' : 'Debit'}
+                  </span>
+                  <span className="font-mono-num font-semibold text-slate-100">
+                    {hasCl ? `${r.freeChlorine.toFixed(2)} mg/L` : `${r.flowRate.toFixed(0)} L/s`}
+                  </span>
+                </div>
+                <div>
+                  <span className="text-slate-400 block text-[10px]">TDS / DHL</span>
+                  <span className="font-mono-num text-slate-200">
+                    {r.tds} / {r.conductivity}
+                  </span>
+                </div>
+                <div>
+                  <span className="text-slate-400 block text-[10px]">Suhu</span>
+                  <span className="font-mono-num text-slate-200">{r.temperature.toFixed(1)}°C</span>
+                </div>
+                <div>
+                  <span className="text-slate-400 block text-[10px]">Level Bak</span>
+                  <span className="font-mono-num text-slate-200">
+                    {r.reservoirLevel.toFixed(1)}%
+                  </span>
+                </div>
+              </div>
+
+              {r.source === 'manual' && (
+                <div className="text-[11px] text-amber-200/90 bg-amber-500/10 rounded-lg px-2.5 py-1.5">
+                  <span className="font-semibold">{r.operatorName || 'Operator'}:</span>{' '}
+                  {r.notes || 'Uji sampel berkala'}
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+
+      {/* DESKTOP VIEW (>= md): Full 11-column Data Table */}
+      <div className="hidden md:block overflow-x-auto max-h-[460px]">
         <table className="w-full text-xs text-left">
           <thead className="bg-slate-950 text-slate-400 uppercase sticky top-0 z-10 border-b border-slate-800">
             <tr>
@@ -165,21 +246,21 @@ export const AlarmsAndStandardsPanel: React.FC<AlarmsAndStandardsProps> = ({
   const unackedCount = alarms.filter((a) => !a.acknowledged).length;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {/* Alarm Log */}
-      <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-5">
-        <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+      <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-3.5 sm:p-5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 mb-4">
           <div>
-            <h3 className="text-base font-semibold text-slate-100 flex items-center gap-2">
-              <span>Pusat Peringatan Dini & Rekomendasi SOP Operator</span>
+            <h3 className="text-sm sm:text-base font-semibold text-slate-100 flex flex-wrap items-center gap-2">
+              <span>Pusat Peringatan Dini & Rekomendasi SOP</span>
               {unackedCount > 0 && (
-                <span className="px-2 py-0.5 text-xs rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40">
-                  {unackedCount} Belum Dikonfirmasi
+                <span className="px-2 py-0.5 text-[11px] rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40">
+                  {unackedCount} Aktif
                 </span>
               )}
             </h3>
-            <p className="text-xs text-slate-400">
-              Deteksi otomatis anomali kualitas air beserta panduan tindakan korektif instalasi
+            <p className="text-[11px] sm:text-xs text-slate-400">
+              Deteksi otomatis anomali kualitas air beserta panduan korektif operator
             </p>
           </div>
 
@@ -187,29 +268,29 @@ export const AlarmsAndStandardsPanel: React.FC<AlarmsAndStandardsProps> = ({
             <button
               type="button"
               onClick={onAcknowledgeAll}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 cursor-pointer"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-xl text-xs font-semibold bg-slate-800 active:bg-slate-700 text-slate-200 border border-slate-700 cursor-pointer"
             >
               <CheckCheck className="w-3.5 h-3.5 text-emerald-400" />
-              Acknowledge Semua Alarm
+              Konfirmasi Semua Alarm
             </button>
           )}
         </div>
 
         {alarms.length === 0 ? (
-          <div className="py-10 text-center border border-dashed border-slate-800 rounded-xl">
-            <p className="text-sm text-emerald-400 font-medium">
+          <div className="py-8 sm:py-10 px-4 text-center border border-dashed border-slate-800 rounded-xl">
+            <p className="text-xs sm:text-sm text-emerald-400 font-medium">
               Seluruh parameter IPA beroperasi dalam rentang aman.
             </p>
-            <p className="text-xs text-slate-400 mt-1">
-              Anda dapat menguji sistem alarm melalui menu &ldquo;Simulasi Kondisi&rdquo; di pojok kanan atas.
+            <p className="text-[11px] sm:text-xs text-slate-400 mt-1">
+              Ketuk ikon kontrol di kanan atas untuk menguji skenario gangguan kualitas air.
             </p>
           </div>
         ) : (
-          <div className="space-y-2.5 max-h-96 overflow-y-auto pr-1">
+          <div className="space-y-2.5 max-h-[55vh] sm:max-h-96 overflow-y-auto pr-0.5">
             {alarms.map((alm) => (
               <div
                 key={alm.id}
-                className={`p-3.5 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-opacity ${
+                className={`p-3 sm:p-3.5 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-opacity ${
                   alm.acknowledged
                     ? 'bg-slate-950/50 border-slate-800 opacity-60'
                     : alm.severity === 'critical'
@@ -217,21 +298,23 @@ export const AlarmsAndStandardsPanel: React.FC<AlarmsAndStandardsProps> = ({
                     : 'bg-amber-950/20 border-amber-500/40'
                 }`}
               >
-                <div className="flex items-start gap-3">
-                  <div className="mt-0.5">
+                <div className="flex items-start gap-2.5 sm:gap-3">
+                  <div className="mt-0.5 shrink-0">
                     {alm.severity === 'critical' ? (
-                      <ShieldAlert className="w-5 h-5 text-rose-400" />
+                      <ShieldAlert className="w-4 h-4 sm:w-5 sm:h-5 text-rose-400" />
                     ) : (
-                      <AlertTriangle className="w-5 h-5 text-amber-400" />
+                      <AlertTriangle className="w-4 h-4 sm:w-5 sm:h-5 text-amber-400" />
                     )}
                   </div>
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-mono-num text-xs text-slate-400">{alm.timestamp}</span>
-                      <span className="text-xs font-semibold px-2 py-0.5 rounded bg-slate-800 text-cyan-300">
-                        {STAGE_CONFIGS[alm.stage].name}
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                      <span className="font-mono-num text-[11px] text-slate-400">
+                        {alm.timestamp}
                       </span>
-                      <span className="text-sm font-semibold text-slate-100">
+                      <span className="text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-800 text-cyan-300">
+                        {STAGE_CONFIGS[alm.stage].shortName}
+                      </span>
+                      <span className="text-xs sm:text-sm font-semibold text-slate-100">
                         {alm.parameter}:{' '}
                         <span
                           className={
@@ -241,11 +324,8 @@ export const AlarmsAndStandardsPanel: React.FC<AlarmsAndStandardsProps> = ({
                           {alm.value}
                         </span>
                       </span>
-                      <span className="text-xs text-slate-400">
-                        (Target: {alm.thresholdText})
-                      </span>
                     </div>
-                    <p className="text-xs text-slate-300 mt-1">
+                    <p className="text-[11px] sm:text-xs text-slate-300 mt-1 leading-relaxed">
                       <span className="text-cyan-400 font-medium">SOP Tindakan: </span>
                       {alm.recommendation}
                     </p>
@@ -256,7 +336,7 @@ export const AlarmsAndStandardsPanel: React.FC<AlarmsAndStandardsProps> = ({
                   <button
                     type="button"
                     onClick={() => onAcknowledge(alm.id)}
-                    className="shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 cursor-pointer"
+                    className="w-full sm:w-auto shrink-0 px-3 py-2 sm:py-1.5 rounded-lg text-xs font-semibold bg-slate-800 active:bg-slate-700 text-slate-200 border border-slate-700 cursor-pointer"
                   >
                     Konfirmasi (ACK)
                   </button>
@@ -272,15 +352,40 @@ export const AlarmsAndStandardsPanel: React.FC<AlarmsAndStandardsProps> = ({
       </div>
 
       {/* Permenkes Reference & IoT API Ready Schema */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-        <div className="lg:col-span-2 bg-slate-900/80 border border-slate-800 rounded-2xl p-5">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-5">
+        <div className="lg:col-span-2 bg-slate-900/80 border border-slate-800 rounded-2xl p-3.5 sm:p-5">
           <div className="flex items-center gap-2 mb-3">
-            <BookOpen className="w-4 h-4 text-cyan-400" />
-            <h3 className="text-base font-semibold text-slate-100">
-              Acuan Baku Mutu Air Minum (Permenkes RI No. 2 Tahun 2023)
+            <BookOpen className="w-4 h-4 text-cyan-400 shrink-0" />
+            <h3 className="text-sm sm:text-base font-semibold text-slate-100">
+              Acuan Baku Mutu Air Minum (Permenkes RI No. 2/2023)
             </h3>
           </div>
-          <div className="overflow-x-auto">
+
+          {/* Mobile Stacked Cards (< md) */}
+          <div className="md:hidden space-y-2.5">
+            {PERMENKES_STANDARDS.map((item) => (
+              <div
+                key={item.parameter}
+                className="rounded-xl border border-slate-800 bg-slate-950/60 p-3 space-y-1.5"
+              >
+                <div className="text-xs font-semibold text-slate-100">{item.parameter}</div>
+                <div className="flex flex-wrap gap-1.5 text-[11px]">
+                  <span className="px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-300 border border-emerald-500/25 font-mono-num">
+                    Baku Mutu: {item.standard}
+                  </span>
+                  <span className="px-2 py-0.5 rounded-md bg-cyan-500/10 text-cyan-300 border border-cyan-500/25 font-mono-num">
+                    Target IPA: {item.targetIpa}
+                  </span>
+                </div>
+                <p className="text-[11px] text-slate-400 leading-relaxed pt-0.5">
+                  {item.sopAction}
+                </p>
+              </div>
+            ))}
+          </div>
+
+          {/* Desktop Table (>= md) */}
+          <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-xs text-left">
               <thead className="bg-slate-950 text-slate-400 uppercase border-b border-slate-800">
                 <tr>
@@ -305,16 +410,16 @@ export const AlarmsAndStandardsPanel: React.FC<AlarmsAndStandardsProps> = ({
         </div>
 
         {/* Ready-for-IoT Integration Spec */}
-        <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between">
+        <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-3.5 sm:p-5 flex flex-col justify-between">
           <div>
             <div className="flex items-center gap-2 mb-2">
-              <Cpu className="w-4 h-4 text-emerald-400" />
+              <Cpu className="w-4 h-4 text-emerald-400 shrink-0" />
               <h3 className="text-sm font-semibold text-slate-100">
                 Siap Integrasi Sensor IoT / PLC SCADA
               </h3>
             </div>
             <p className="text-xs text-slate-400 mb-3">
-              Struktur payload JSON standar untuk menghubungkan gateway Modbus/MQTT atau REST API sensor kualitas air ke dashboard ini:
+              Struktur payload JSON standar untuk menghubungkan gateway Modbus/MQTT atau REST API sensor kualitas air:
             </p>
             <pre className="bg-slate-950 border border-slate-800 rounded-xl p-3 text-[11px] font-mono-num text-cyan-300 overflow-x-auto leading-relaxed">
 {`{

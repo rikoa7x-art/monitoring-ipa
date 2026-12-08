@@ -87,202 +87,221 @@ export const ManualInputModal: React.FC<ManualInputModalProps> = ({
     onClose();
   };
 
+  // text-base on mobile prevents iOS/Android browser auto-zoom when focusing inputs
+  const inputBaseClass =
+    'w-full font-mono-num rounded-xl bg-slate-950 border border-slate-700 px-3 py-2.5 sm:py-2 text-base sm:text-sm text-slate-100 focus:outline-none focus:border-cyan-400';
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
-      <div className="bg-slate-900 border border-slate-700 rounded-2xl max-w-xl w-full shadow-2xl overflow-hidden">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-800 bg-slate-950/60">
-          <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-lg bg-cyan-500/15 text-cyan-400">
-              <FlaskConical className="w-5 h-5" />
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/80 backdrop-blur-sm sm:p-4">
+      <div className="bg-slate-900 border-t sm:border border-slate-700 rounded-t-2xl sm:rounded-2xl max-w-xl w-full shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+        {/* Mobile grab handle */}
+        <div className="sm:hidden flex justify-center pt-2 bg-slate-950/60">
+          <div className="w-10 h-1 rounded-full bg-slate-700" />
+        </div>
+
+        <div className="flex items-center justify-between px-4 sm:px-6 py-3.5 sm:py-4 border-b border-slate-800 bg-slate-950/60 shrink-0">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="p-2 rounded-lg bg-cyan-500/15 text-cyan-400 shrink-0">
+              <FlaskConical className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
-            <div>
-              <h3 className="text-base font-semibold text-slate-100">
-                Input Hasil Uji Lab / Pembacaan Manual Operator
+            <div className="min-w-0">
+              <h3 className="text-sm sm:text-base font-semibold text-slate-100 truncate">
+                Input Hasil Uji Lab / Operator
               </h3>
-              <p className="text-xs text-slate-400">
-                Data langsung memperbarui status tahap IPA & tersimpan di log riwayat
+              <p className="text-[11px] sm:text-xs text-slate-400 truncate">
+                Memperbarui status unit proses & tersimpan di riwayat
               </p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-200 hover:bg-slate-800 cursor-pointer"
+            className="p-2 rounded-lg text-slate-400 hover:text-slate-200 active:bg-slate-800 cursor-pointer shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-4 max-h-[82vh] overflow-y-auto">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1">
-                Titik Sampel Tahap IPA
-              </label>
-              <select
-                value={stage}
-                onChange={(e) => setStage(e.target.value as StageId)}
-                className="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-cyan-400"
-              >
-                {STAGE_ORDER.map((st) => (
-                  <option key={st} value={st}>
-                    {STAGE_CONFIGS[st].name}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1">
-                Petugas / Shift Operator
-              </label>
-              <input
-                type="text"
-                required
-                value={operatorName}
-                onChange={(e) => setOperatorName(e.target.value)}
-                placeholder="Nama Analis / Shift"
-                className="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-cyan-400"
-              />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3.5 pt-1">
-            <div>
-              <label className="block text-xs text-slate-400 mb-1">Kekeruhan (NTU)</label>
-              <input
-                type="number"
-                step="0.01"
-                min="0"
-                required
-                value={turbidity}
-                onChange={(e) => setTurbidity(e.target.value)}
-                className="w-full font-mono-num rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-cyan-400"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs text-slate-400 mb-1">pH Air</label>
-              <input
-                type="number"
-                step="0.01"
-                min="0"
-                max="14"
-                required
-                value={ph}
-                onChange={(e) => setPh(e.target.value)}
-                className="w-full font-mono-num rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-cyan-400"
-              />
-            </div>
-
-            {cfg.hasChlorine && (
+        <form onSubmit={handleSubmit} className="flex flex-col flex-1 overflow-hidden">
+          <div className="p-4 sm:p-6 space-y-3.5 sm:space-y-4 overflow-y-auto flex-1">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
               <div>
-                <label className="block text-xs text-cyan-300 mb-1">Sisa Klor (mg/L)</label>
+                <label className="block text-xs font-medium text-slate-300 mb-1">
+                  Titik Sampel Tahap IPA
+                </label>
+                <select
+                  value={stage}
+                  onChange={(e) => setStage(e.target.value as StageId)}
+                  className="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2.5 sm:py-2 text-base sm:text-sm text-slate-100 focus:outline-none focus:border-cyan-400"
+                >
+                  {STAGE_ORDER.map((st) => (
+                    <option key={st} value={st}>
+                      {STAGE_CONFIGS[st].name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-slate-300 mb-1">
+                  Petugas / Shift Operator
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={operatorName}
+                  onChange={(e) => setOperatorName(e.target.value)}
+                  placeholder="Nama Analis / Shift"
+                  className="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2.5 sm:py-2 text-base sm:text-sm text-slate-100 focus:outline-none focus:border-cyan-400"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-1">
+              <div>
+                <label className="block text-xs text-slate-400 mb-1">Kekeruhan (NTU)</label>
                 <input
                   type="number"
+                  inputMode="decimal"
                   step="0.01"
                   min="0"
                   required
-                  value={freeChlorine}
-                  onChange={(e) => setFreeChlorine(e.target.value)}
-                  className="w-full font-mono-num rounded-xl bg-slate-950 border border-cyan-500/50 px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-cyan-400"
+                  value={turbidity}
+                  onChange={(e) => setTurbidity(e.target.value)}
+                  className={inputBaseClass}
                 />
               </div>
-            )}
 
-            <div>
-              <label className="block text-xs text-slate-400 mb-1">TDS (mg/L)</label>
-              <input
-                type="number"
-                step="1"
-                min="0"
-                required
-                value={tds}
-                onChange={(e) => handleTdsChange(e.target.value)}
-                className="w-full font-mono-num rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-cyan-400"
-              />
+              <div>
+                <label className="block text-xs text-slate-400 mb-1">pH Air</label>
+                <input
+                  type="number"
+                  inputMode="decimal"
+                  step="0.01"
+                  min="0"
+                  max="14"
+                  required
+                  value={ph}
+                  onChange={(e) => setPh(e.target.value)}
+                  className={inputBaseClass}
+                />
+              </div>
+
+              {cfg.hasChlorine && (
+                <div>
+                  <label className="block text-xs text-cyan-300 mb-1">Sisa Klor (mg/L)</label>
+                  <input
+                    type="number"
+                    inputMode="decimal"
+                    step="0.01"
+                    min="0"
+                    required
+                    value={freeChlorine}
+                    onChange={(e) => setFreeChlorine(e.target.value)}
+                    className="w-full font-mono-num rounded-xl bg-slate-950 border border-cyan-500/50 px-3 py-2.5 sm:py-2 text-base sm:text-sm text-slate-100 focus:outline-none focus:border-cyan-400"
+                  />
+                </div>
+              )}
+
+              <div>
+                <label className="block text-xs text-slate-400 mb-1">TDS (mg/L)</label>
+                <input
+                  type="number"
+                  inputMode="numeric"
+                  step="1"
+                  min="0"
+                  required
+                  value={tds}
+                  onChange={(e) => handleTdsChange(e.target.value)}
+                  className={inputBaseClass}
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs text-slate-400 mb-1">DHL (µS/cm)</label>
+                <input
+                  type="number"
+                  inputMode="numeric"
+                  step="1"
+                  min="0"
+                  required
+                  value={conductivity}
+                  onChange={(e) => setConductivity(e.target.value)}
+                  className={inputBaseClass}
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs text-slate-400 mb-1">Suhu Air (°C)</label>
+                <input
+                  type="number"
+                  inputMode="decimal"
+                  step="0.1"
+                  required
+                  value={temperature}
+                  onChange={(e) => setTemperature(e.target.value)}
+                  className={inputBaseClass}
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs text-slate-400 mb-1">Debit (L/detik)</label>
+                <input
+                  type="number"
+                  inputMode="decimal"
+                  step="0.1"
+                  min="0"
+                  required
+                  value={flowRate}
+                  onChange={(e) => setFlowRate(e.target.value)}
+                  className={inputBaseClass}
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs text-slate-400 mb-1">Level Bak (%)</label>
+                <input
+                  type="number"
+                  inputMode="decimal"
+                  step="0.1"
+                  min="0"
+                  max="100"
+                  required
+                  value={reservoirLevel}
+                  onChange={(e) => setReservoirLevel(e.target.value)}
+                  className={inputBaseClass}
+                />
+              </div>
             </div>
 
             <div>
-              <label className="block text-xs text-slate-400 mb-1">Konduktivitas (µS/cm)</label>
+              <label className="block text-xs font-medium text-slate-300 mb-1">
+                Catatan Operasional / Dosis Kimia (Opsional)
+              </label>
               <input
-                type="number"
-                step="1"
-                min="0"
-                required
-                value={conductivity}
-                onChange={(e) => setConductivity(e.target.value)}
-                className="w-full font-mono-num rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-cyan-400"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs text-slate-400 mb-1">Suhu Air (°C)</label>
-              <input
-                type="number"
-                step="0.1"
-                required
-                value={temperature}
-                onChange={(e) => setTemperature(e.target.value)}
-                className="w-full font-mono-num rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-cyan-400"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs text-slate-400 mb-1">Debit (L/detik)</label>
-              <input
-                type="number"
-                step="0.1"
-                min="0"
-                required
-                value={flowRate}
-                onChange={(e) => setFlowRate(e.target.value)}
-                className="w-full font-mono-num rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-cyan-400"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs text-slate-400 mb-1">Level Bak/Reservoir (%)</label>
-              <input
-                type="number"
-                step="0.1"
-                min="0"
-                max="100"
-                required
-                value={reservoirLevel}
-                onChange={(e) => setReservoirLevel(e.target.value)}
-                className="w-full font-mono-num rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-cyan-400"
+                type="text"
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+                placeholder="Misal: Dosis PAC 25 ppm, Jar test flok baik"
+                className="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2.5 sm:py-2 text-base sm:text-sm text-slate-100 focus:outline-none focus:border-cyan-400"
               />
             </div>
           </div>
 
-          <div>
-            <label className="block text-xs font-medium text-slate-300 mb-1">
-              Catatan Operasional / Dosis Bahan Kimia (Opsional)
-            </label>
-            <input
-              type="text"
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-              placeholder="Misal: Dosis PAC 25 ppm, Jar test flok baik, kalibrasi DPD klorin"
-              className="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-cyan-400"
-            />
-          </div>
-
-          <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-800">
+          <div className="px-4 sm:px-6 py-3 sm:py-3.5 pb-[max(0.75rem,env(safe-area-inset-bottom))] border-t border-slate-800 bg-slate-950/80 grid grid-cols-2 sm:flex sm:items-center sm:justify-end gap-2.5 sm:gap-3 shrink-0">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 cursor-pointer"
+              className="px-4 py-2.5 sm:py-2 rounded-xl text-sm font-medium text-slate-300 bg-slate-900 sm:bg-transparent border border-slate-800 sm:border-transparent active:bg-slate-800 cursor-pointer"
             >
               Batal
             </button>
             <button
               type="submit"
-              className="inline-flex items-center gap-2 px-5 py-2 rounded-xl text-sm font-semibold bg-cyan-500 hover:bg-cyan-400 text-slate-950 shadow-lg shadow-cyan-500/20 cursor-pointer transition-colors"
+              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 sm:py-2 rounded-xl text-sm font-semibold bg-cyan-500 active:bg-cyan-400 hover:bg-cyan-400 text-slate-950 shadow-lg shadow-cyan-500/20 cursor-pointer transition-colors"
             >
               <ClipboardCheck className="w-4 h-4" />
-              Simpan Hasil Uji
+              Simpan
             </button>
           </div>
         </form>
