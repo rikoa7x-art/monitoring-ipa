@@ -1,0 +1,411 @@
+import React, { useState, useEffect, useMemo } from 'react';
+import {
+  Droplets,
+  Play,
+  Pause,
+  PlusCircle,
+  Download,
+  Bell,
+  LayoutDashboard,
+  GitCompare,
+  ClipboardList,
+  ShieldAlert,
+  Sliders,
+} from 'lucide-react';
+import { AlarmEvent, ScenarioMode, StageId, WaterReading } from './types/water';
+import { STAGE_ORDER } from './data/standards';
+import {
+  detectAlarmsFromReading,
+  exportReadingsToCsv,
+  generateInitialHistory,
+  generateNextReading,
+} from './utils/simulator';
+import { ProcessFlowDiagram } from './components/ProcessFlowDiagram';
+import { StageMetricsGrid } from './components/StageMetricsGrid';
+import { TrendCharts } from './components/TrendCharts';
+import { StageComparisonMatrix } from './components/StageComparisonMatrix';
+import { AlarmsAndStandardsPanel, DataLogsPanel } from './components/DataLogsAndAlarms';
+import { ManualInputModal } from './components/ManualInputModal';
+
+type NavTab = 'overview' | 'comparison' | 'logs' | 'alarms';
+
+const STORAGE_MANUAL_KEY = 'ipa_manual_readings_v1';
+
+export default function App() {
+  const [historyByStage, setHistoryByStage] = useState<Record<StageId, WaterReading[]>>(() =>
+    generateInitialHistory(22)
+  );
+  const [manualLogs, setManualLogs] = useState<WaterReading[]>(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_MANUAL_KEY);
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+  const [alarms, setAlarms] = useState<AlarmEvent[]>([]);
+  const [selectedStage, setSelectedStage] = useState<StageId>('reservoir');
+  const [activeTab, setActiveTab] = useState<NavTab>('overview');
+  const [isRunning, setIsRunning] = useState<boolean>(true);
+  const [scenario, setScenario] = useState<ScenarioMode>('normal');
+  const [isManualModalOpen, setIsManualModalOpen] = useState<boolean>(false);
+
+  // Persist manual operator logs
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_MANUAL_KEY, JSON.stringify(manualLogs.slice(0, 100)));
+    } catch {
+      // ignore storage quota errors
+    }
+  }, [manualLogs]);
+
+  // Real-time SCADA simulation loop (every 3 seconds)
+  useEffect(() => {
+    if (!isRunning) return;
+
+    const timer = setInterval(() => {
+      const now = new Date();
+      const newAlarmsBatch: AlarmEvent[] = [];
+
+      setHistoryByStage((prev) => {
+        const updated: Record<StageId, WaterReading[]> = {
+          intake: [...prev.intake],
+          sedimentasi: [...prev.sedimentasi],
+          filtrasi: [...prev.filtrasi],
+          reservoir: [...prev.reservoir],
+        };
+
+        for (const stage of STAGE_ORDER) {
+          const list = updated[stage];
+          const last = list[list.length - 1];
+          const next = generateNextReading(stage, last, scenario, now);
+          updated[stage] = [...list.slice(-24), next];
+
+          const detected = detectAlarmsFromReading(next);
+          if (detected.length > 0) {
+            newAlarmsBatch.push(...detected);
+          }
+        }
+        return updated;
+      });
+
+      if (newAlarmsBatch.length > 0) {
+        setAlarms((prevAlarms) => {
+          // Deduplicate consecutive identical parameter alarms on same stage if unacknowledged
+          const filteredNew = newAlarmsBatch.filter(
+            (na) =>
+              !prevAlarms.some(
+                (pa) =>
+                  !pa.acknowledged &&
+                  pa.stage === na.stage &&
+                  pa.parameter === na.parameter &&
+                  pa.severity === na.severity
+              )
+          );
+          if (filteredNew.length === 0) return prevAlarms;
+          return [...filteredNew, ...prevAlarms].slice(0, 50);
+        });
+      }
+    }, 3000);
+
+    return () => clearInterval(timer);
+  }, [isRunning, scenario]);
+
+  const latestByStage: Record<StageId, WaterReading> = useMemo(
+    () => ({
+      intake: historyByStage.intake[historyByStage.intake.length - 1],
+      sedimentasi: historyByStage.sedimentasi[historyByStage.sedimentasi.length - 1],
+      filtrasi: historyByStage.filtrasi[historyByStage.filtrasi.length - 1],
+      reservoir: historyByStage.reservoir[historyByStage.reservoir.length - 1],
+    }),
+    [historyByStage]
+  );
+
+  const combinedLogs = useMemo(() => {
+    const sensorLogs = STAGE_ORDER.flatMap((st) => historyByStage[st]);
+    const merged = [...manualLogs, ...sensorLogs];
+    return merged.sort((a, b) => b.isoTime.localeCompare(a.isoTime));
+  }, [historyByStage, manualLogs]);
+
+  const handleManualSubmit = (reading: WaterReading) => {
+    setManualLogs((prev) => [reading, ...prev]);
+    setHistoryByStage((prev) => ({
+      ...prev,
+      [reading.stage]: [...prev[reading.stage].slice(-24), reading],
+    }));
+    setSelectedStage(reading.stage);
+
+    const detected = detectAlarmsFromReading(reading);
+    if (detected.length > 0) {
+      setAlarms((prev) => [...detected, ...prev].slice(0, 50));
+    }
+  };
+
+  const handleAcknowledge = (id: string) => {
+    setAlarms((prev) => prev.map((a) => (a.id === id ? { ...a, acknowledged: true } : a)));
+  };
+
+  const handleAcknowledgeAll = () => {
+    setAlarms((prev) => prev.map((a) => ({ ...a, acknowledged: true })));
+  };
+
+  const unackedAlarms = alarms.filter((a) => !a.acknowledged);
+
+  return (
+    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col">
+      {/* Top SCADA Header */}
+      <header className="sticky top-0 z-30 bg-slate-950/90 backdrop-blur-md border-b border-slate-800">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-4">
+          {/* Brand Title */}
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center text-slate-950 shadow-lg shadow-cyan-500/20">
+              <Droplets className="w-6 h-6" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <h1 className="text-lg font-bold tracking-tight text-white">
+                  AQUA-SCADA IPA
+                </h1>
+                <span
+                  className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold border ${
+                    isRunning
+                      ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+                      : 'bg-slate-800 text-slate-400 border-slate-700'
+                  }`}
+                >
+                  <span
+                    className={`w-1.5 h-1.5 rounded-full ${
+                      isRunning ? 'bg-emerald-400 animate-ping' : 'bg-slate-500'
+                    }`}
+                  />
+                  {isRunning ? 'LIVE TELEMETRY' : 'PAUSED'}
+                </span>
+              </div>
+              <p className="text-xs text-slate-400">
+                Instalasi Pengolahan Air Utama • Kapasitas Desain 250 L/detik
+              </p>
+            </div>
+          </div>
+
+          {/* Control Actions */}
+          <div className="flex flex-wrap items-center gap-2.5">
+            {/* Scenario selector for testing alarms */}
+            <div className="flex items-center gap-1.5 bg-slate-900 border border-slate-800 rounded-xl px-2.5 py-1.5">
+              <Sliders className="w-3.5 h-3.5 text-cyan-400" />
+              <span className="text-xs text-slate-400 hidden sm:inline">Simulasi Kondisi:</span>
+              <select
+                value={scenario}
+                onChange={(e) => setScenario(e.target.value as ScenarioMode)}
+                className="bg-transparent text-xs font-medium text-slate-200 focus:outline-none cursor-pointer"
+              >
+                <option value="normal" className="bg-slate-900">
+                  Operasi Normal
+                </option>
+                <option value="heavy_rain" className="bg-slate-900">
+                  Hujan Deras Hulu (Kekeruhan Tinggi)
+                </option>
+                <option value="low_chlorine" className="bg-slate-900">
+                  Gangguan Dosing Klorin (&lt; 0.2 mg/L)
+                </option>
+                <option value="filter_clog" className="bg-slate-900">
+                  Filter Pasir Jenuh (Perlu Backwash)
+                </option>
+              </select>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setIsRunning((r) => !r)}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-800 cursor-pointer transition-colors"
+            >
+              {isRunning ? (
+                <>
+                  <Pause className="w-3.5 h-3.5 text-amber-400" />
+                  Jeda
+                </>
+              ) : (
+                <>
+                  <Play className="w-3.5 h-3.5 text-emerald-400" />
+                  Lanjutkan
+                </>
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setIsManualModalOpen(true)}
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-cyan-500 hover:bg-cyan-400 text-slate-950 shadow-md shadow-cyan-500/20 cursor-pointer transition-colors"
+            >
+              <PlusCircle className="w-3.5 h-3.5" />
+              Input Uji Lab
+            </button>
+
+            <button
+              type="button"
+              onClick={() => exportReadingsToCsv(combinedLogs)}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-800 cursor-pointer transition-colors"
+              title="Ekspor Log Kualitas Air ke CSV"
+            >
+              <Download className="w-3.5 h-3.5 text-emerald-400" />
+              <span className="hidden md:inline">Ekspor CSV</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Navigation Tabs Bar */}
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 flex items-center gap-1 overflow-x-auto border-t border-slate-900">
+          <button
+            type="button"
+            onClick={() => setActiveTab('overview')}
+            className={`inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold border-b-2 transition-colors whitespace-nowrap cursor-pointer ${
+              activeTab === 'overview'
+                ? 'border-cyan-400 text-cyan-300'
+                : 'border-transparent text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            <LayoutDashboard className="w-4 h-4" />
+            Dashboard & Skema Alir IPA
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab('comparison')}
+            className={`inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold border-b-2 transition-colors whitespace-nowrap cursor-pointer ${
+              activeTab === 'comparison'
+                ? 'border-cyan-400 text-cyan-300'
+                : 'border-transparent text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            <GitCompare className="w-4 h-4" />
+            Matriks Perbandingan Tahap
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab('logs')}
+            className={`inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold border-b-2 transition-colors whitespace-nowrap cursor-pointer ${
+              activeTab === 'logs'
+                ? 'border-cyan-400 text-cyan-300'
+                : 'border-transparent text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            <ClipboardList className="w-4 h-4" />
+            Log Data & Input Operator
+            {manualLogs.length > 0 && (
+              <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-cyan-500/20 text-cyan-300">
+                {manualLogs.length} Lab
+              </span>
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab('alarms')}
+            className={`inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold border-b-2 transition-colors whitespace-nowrap cursor-pointer ${
+              activeTab === 'alarms'
+                ? 'border-cyan-400 text-cyan-300'
+                : 'border-transparent text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            <Bell className="w-4 h-4" />
+            Alarm & Baku Mutu Permenkes
+            {unackedAlarms.length > 0 && (
+              <span className="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-500 text-white">
+                {unackedAlarms.length}
+              </span>
+            )}
+          </button>
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <main className="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+        {/* Active Unacknowledged Alarm Banner */}
+        {unackedAlarms.length > 0 && activeTab !== 'alarms' && (
+          <div className="rounded-xl bg-rose-950/40 border border-rose-500/50 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5 text-xs sm:text-sm">
+              <ShieldAlert className="w-5 h-5 text-rose-400 shrink-0 animate-pulse" />
+              <div>
+                <span className="font-semibold text-rose-200">
+                  {unackedAlarms.length} Peringatan Kualitas Air Aktif:{' '}
+                </span>
+                <span className="text-slate-200">
+                  {unackedAlarms[0].parameter} ({unackedAlarms[0].value}) —{' '}
+                  {unackedAlarms[0].recommendation}
+                </span>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setActiveTab('alarms')}
+              className="px-3 py-1 rounded-lg text-xs font-semibold bg-rose-500/25 hover:bg-rose-500/40 text-rose-200 border border-rose-400/40 cursor-pointer"
+            >
+              Lihat & Tangani Alarm
+            </button>
+          </div>
+        )}
+
+        {activeTab === 'overview' && (
+          <>
+            <ProcessFlowDiagram
+              latestByStage={latestByStage}
+              selectedStage={selectedStage}
+              onSelectStage={setSelectedStage}
+              isRunning={isRunning}
+            />
+
+            <StageMetricsGrid
+              reading={latestByStage[selectedStage]}
+              reservoirReading={latestByStage.reservoir}
+            />
+
+            <TrendCharts
+              selectedStage={selectedStage}
+              stageHistory={historyByStage[selectedStage]}
+              latestByStage={latestByStage}
+            />
+          </>
+        )}
+
+        {activeTab === 'comparison' && (
+          <StageComparisonMatrix
+            latestByStage={latestByStage}
+            onSelectStage={(st) => {
+              setSelectedStage(st);
+              setActiveTab('overview');
+            }}
+          />
+        )}
+
+        {activeTab === 'logs' && (
+          <DataLogsPanel
+            allLogs={combinedLogs}
+            onOpenManualModal={() => setIsManualModalOpen(true)}
+          />
+        )}
+
+        {activeTab === 'alarms' && (
+          <AlarmsAndStandardsPanel
+            alarms={alarms}
+            onAcknowledge={handleAcknowledge}
+            onAcknowledgeAll={handleAcknowledgeAll}
+          />
+        )}
+      </main>
+
+      {/* Footer */}
+      <footer className="border-t border-slate-900 py-4 px-6 text-center text-xs text-slate-500">
+        AQUA-SCADA IPA Monitoring System • Standar Baku Mutu Air Minum Permenkes RI No. 2 Tahun 2023 • Siap Integrasi Telemetri IoT & Input Lab
+      </footer>
+
+      {/* Manual Lab Entry Modal */}
+      <ManualInputModal
+        isOpen={isManualModalOpen}
+        onClose={() => setIsManualModalOpen(false)}
+        defaultStage={selectedStage}
+        latestByStage={latestByStage}
+        onSubmitReading={handleManualSubmit}
+      />
+    </div>
+  );
+}
