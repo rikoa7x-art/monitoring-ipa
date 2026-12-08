@@ -1,4 +1,4 @@
-# AQUA-SCADA | Dashboard Monitoring Kualitas Air IPA
+# Perumda TRS - Monitoring IPA | Dashboard Kualitas Air
 
 Aplikasi web modern berbasis **React + TypeScript + Tailwind CSS + Recharts** untuk memantau kualitas dan kuantitas air pada **Instalasi Pengolahan Air (IPA)** secara real-time maupun melalui pencatatan hasil uji laboratorium operator.
 

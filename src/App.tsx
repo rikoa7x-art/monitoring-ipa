@@ -164,7 +164,7 @@ export default function App() {
             <div>
               <div className="flex items-center gap-2">
                 <h1 className="text-lg font-bold tracking-tight text-white">
-                  AQUA-SCADA IPA
+                  Perumda TRS - Monitoring IPA
                 </h1>
                 <span
                   className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold border ${
@@ -395,7 +395,7 @@ export default function App() {
 
       {/* Footer */}
       <footer className="border-t border-slate-900 py-4 px-6 text-center text-xs text-slate-500">
-        AQUA-SCADA IPA Monitoring System • Standar Baku Mutu Air Minum Permenkes RI No. 2 Tahun 2023 • Siap Integrasi Telemetri IoT & Input Lab
+        Perumda TRS - Monitoring IPA • Standar Baku Mutu Air Minum Permenkes RI No. 2 Tahun 2023 • Siap Integrasi Telemetri IoT & Input Lab
       </footer>
 
       {/* Manual Lab Entry Modal */}
