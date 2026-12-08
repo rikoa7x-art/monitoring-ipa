@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import {
-  Droplets,
   Play,
   Pause,
   PlusCircle,
@@ -12,6 +11,7 @@ import {
   ShieldAlert,
   Sliders,
 } from 'lucide-react';
+import logoTrs from './assets/logo-trs.png';
 import { AlarmEvent, ScenarioMode, StageId, WaterReading } from './types/water';
 import { STAGE_ORDER } from './data/standards';
 import {
@@ -158,8 +158,12 @@ export default function App() {
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-4">
           {/* Brand Title */}
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center text-slate-950 shadow-lg shadow-cyan-500/20">
-              <Droplets className="w-6 h-6" />
+            <div className="w-11 h-11 rounded-xl bg-white p-1 flex items-center justify-center shadow-lg shadow-cyan-500/15 ring-1 ring-slate-200/20 overflow-hidden shrink-0">
+              <img
+                src={logoTrs}
+                alt="Logo Perumda TRS"
+                className="w-full h-full object-contain"
+              />
             </div>
             <div>
               <div className="flex items-center gap-2">
