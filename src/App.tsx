@@ -188,7 +188,7 @@ export default function App() {
                 </span>
               </div>
               <p className="text-[11px] sm:text-xs text-slate-400 truncate">
-                IPA Utama • Kapasitas 250 L/detik
+                IPA Utama • Kapasitas 50 L/detik
               </p>
             </div>
           </div>

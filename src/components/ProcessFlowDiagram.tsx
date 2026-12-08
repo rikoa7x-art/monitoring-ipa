@@ -209,7 +209,7 @@ export const ProcessFlowDiagram: React.FC<ProcessFlowDiagramProps> = ({
                       <>
                         <div className="text-[10px] uppercase text-slate-400">Debit</div>
                         <div className="font-mono-num text-xs sm:text-sm font-bold text-slate-100 mt-0.5">
-                          {Math.round(reading.flowRate)}
+                          {reading.flowRate.toFixed(1)}
                           <span className="text-[10px] font-normal text-slate-400 ml-0.5">L/s</span>
                         </div>
                       </>

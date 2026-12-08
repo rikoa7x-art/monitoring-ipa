@@ -79,7 +79,7 @@ export const ManualInputModal: React.FC<ManualInputModalProps> = ({
       tds: parseFloat(tds) || 0,
       conductivity: parseFloat(conductivity) || 0,
       temperature: parseFloat(temperature) || 27.0,
-      flowRate: parseFloat(flowRate) || 250,
+      flowRate: parseFloat(flowRate) || 50,
       reservoirLevel: parseFloat(reservoirLevel) || 75,
     };
     onSubmitReading(newReading);

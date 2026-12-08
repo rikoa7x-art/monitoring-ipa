@@ -131,7 +131,7 @@ export const DataLogsPanel: React.FC<DataLogsProps> = ({ allLogs, onOpenManualMo
                     {hasCl ? 'Sisa Klor' : 'Debit'}
                   </span>
                   <span className="font-mono-num font-semibold text-slate-100">
-                    {hasCl ? `${r.freeChlorine.toFixed(2)} mg/L` : `${r.flowRate.toFixed(0)} L/s`}
+                    {hasCl ? `${r.freeChlorine.toFixed(2)} mg/L` : `${r.flowRate.toFixed(1)} L/s`}
                   </span>
                 </div>
                 <div>
@@ -431,7 +431,7 @@ export const AlarmsAndStandardsPanel: React.FC<AlarmsAndStandardsProps> = ({
   "tds": 172,
   "conductivity": 345,
   "temperature": 26.9,
-  "flowRate": 248.5,
+  "flowRate": 49.8,
   "reservoirLevel": 76.4
 }`}
             </pre>

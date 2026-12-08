@@ -34,7 +34,7 @@ const BASELINE: Record<StageId, Omit<WaterReading, 'id' | 'timestamp' | 'isoTime
     tds: 168,
     conductivity: 336,
     temperature: 27.4,
-    flowRate: 262.0,
+    flowRate: 52.4,
     reservoirLevel: 72.0,
   },
   sedimentasi: {
@@ -44,7 +44,7 @@ const BASELINE: Record<StageId, Omit<WaterReading, 'id' | 'timestamp' | 'isoTime
     tds: 174,
     conductivity: 348,
     temperature: 27.3,
-    flowRate: 256.5,
+    flowRate: 51.3,
     reservoirLevel: 81.0,
   },
   filtrasi: {
@@ -54,7 +54,7 @@ const BASELINE: Record<StageId, Omit<WaterReading, 'id' | 'timestamp' | 'isoTime
     tds: 171,
     conductivity: 342,
     temperature: 27.1,
-    flowRate: 251.2,
+    flowRate: 50.4,
     reservoirLevel: 68.5,
   },
   reservoir: {
@@ -64,7 +64,7 @@ const BASELINE: Record<StageId, Omit<WaterReading, 'id' | 'timestamp' | 'isoTime
     tds: 172,
     conductivity: 345,
     temperature: 26.9,
-    flowRate: 246.8,
+    flowRate: 49.8,
     reservoirLevel: 76.4,
   },
 };
@@ -144,10 +144,11 @@ function stepValues(
   } else if (scenario === 'filter_clog') {
     if (stage === 'filtrasi') {
       targetTurb = 2.15;
-      targetFlow = 212;
+      targetFlow = 41.5;
       targetLevel = 91;
     } else if (stage === 'reservoir') {
       targetTurb = 1.85;
+      targetFlow = 41.0;
       targetLevel = 58;
     }
   }
@@ -169,7 +170,7 @@ function stepValues(
   const tds = Math.round(clamp(prev.tds + (targetTds - prev.tds) * alpha + jitter(2.5), 70, 480));
   const conductivity = Math.round(tds * 2.01 + jitter(4));
   const temperature = round(clamp(prev.temperature + (base.temperature - prev.temperature) * 0.15 + jitter(0.06), 22, 34), 1);
-  const flowRate = round(clamp(prev.flowRate + (targetFlow - prev.flowRate) * 0.25 + jitter(1.8), 100, 340), 1);
+  const flowRate = round(clamp(prev.flowRate + (targetFlow - prev.flowRate) * 0.25 + jitter(0.45), 15, 75), 1);
   const reservoirLevel = round(
     clamp(prev.reservoirLevel + (targetLevel - prev.reservoirLevel) * 0.18 + jitter(0.4), 10, 99),
     1

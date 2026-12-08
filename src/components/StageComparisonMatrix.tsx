@@ -66,7 +66,7 @@ export const StageComparisonMatrix: React.FC<StageComparisonMatrixProps> = ({
     },
     {
       label: 'Debit & Suhu Air',
-      standard: 'Desain 250 L/dtk',
+      standard: 'Desain 50 L/dtk',
       getValue: (_, r) => `${r.flowRate.toFixed(1)} L/s • ${r.temperature.toFixed(1)}°C`,
       getSev: () => 'normal',
     },
@@ -287,7 +287,7 @@ export const StageComparisonMatrix: React.FC<StageComparisonMatrixProps> = ({
                   {latestByStage[st].flowRate.toFixed(1)} L/dtk
                 </td>
               ))}
-              <td className="py-3.5 px-5 text-xs text-slate-400">Kapasitas Desain 250 L/dtk</td>
+              <td className="py-3.5 px-5 text-xs text-slate-400">Kapasitas Desain 50 L/dtk</td>
             </tr>
 
             <tr>
